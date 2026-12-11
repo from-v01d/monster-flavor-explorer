@@ -391,7 +391,7 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 20</span></p>
+    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 21</span></p>
   </aside>
 </div>
 
@@ -508,7 +508,7 @@ function fitText(ctx, text, maxW, size, font) {
 // The printed background (colour + line pattern) is drawn once for the whole printed area:
 // the shoulder above the label, the label itself and the lower taper below it. Each part
 // takes its own slice, so the pattern runs on across the seams instead of stopping.
-const TOPH = 152, BOTH = 40;   // arc length of the printed shoulder / lower taper, in label pixels (326 px per unit)
+let TOPH = 152, BOTH = 40;     // arc length of the printed shoulder / lower taper in label pixels; set from the real curves once the can is built
 const backdropCache = new Map();
 function drawBackdrop(f) {
   if (backdropCache.has(f.id)) return backdropCache.get(f.id);
@@ -696,19 +696,32 @@ function latheArc(pts, seg) {
   const uv = geo.attributes.uv;
   for (let k = 0; k < uv.count; k++) uv.setY(k, cum[k % pts.length] / cum[cum.length - 1]);
   uv.needsUpdate = true;
+  geo.userData.arc = cum[cum.length - 1];
   return geo;
 }
 // printed metal: the shoulder and the lower taper carry the label's colour and pattern, like on real cans
 const neckMat = new THREE.MeshPhysicalMaterial({ metalness: .25, roughness: .4, clearcoat: .55, clearcoatRoughness: .3, envMapIntensity: .85, side: THREE.DoubleSide });
 // shoulder up to the neck (printed)
-can.add(new THREE.Mesh(latheArc([T(3.456,.781),T(3.462,.7808),T(3.487,.7675),T(3.562,.727),T(3.651,.6785),T(3.725,.6395),T(3.781,.615)], 160), neckMat));
+// cubic Bézier in model (radius, height) coordinates, sampled into n+1 points
+const bez = (p0, p1, p2, p3, n) => Array.from({ length: n + 1 }, (_, i) => {
+  const t = i / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+  return [a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]];
+});
+// shoulder: leaves the wall vertically and rounds smoothly into the taper (no hard edge at the seam)
+const shoulderGeo = latheArc([...bez([.781, 3.456], [.781, 3.53], [.6935, 3.625], [.6395, 3.725], 24), [.615, 3.781]].map(([r, y]) => T(y, r)), 160);
+can.add(new THREE.Mesh(shoulderGeo, neckMat));
 // neck, rolled rim, countersink and lid panel (bare aluminium)
 can.add(new THREE.Mesh(new THREE.LatheGeometry([T(3.781,.615),T(3.817,.61),T(3.837,.6155),T(3.851,.624),T(3.872,.626),T(3.893,.624),
   T(3.9,.621),T(3.9,.615),T(3.9,.61),T(3.896,.604),T(3.883,.597),T(3.869,.589),T(3.865,.579),T(3.867,.568),T(3.874,.5585),
   T(3.88,.532),T(3.879,.4),T(3.879,.2),T(3.879,0)], 160), alu));
 // lower taper (printed)
 const lowMat = neckMat.clone();
-can.add(new THREE.Mesh(latheArc([B(.203,.711),B(.245,.763),B(.258,.7808),B(.264,.781)], 160), lowMat));
+// lower taper: the same kind of rounding where the wall turns in towards the base
+const lowerGeo = latheArc(bez([.711, .203], [.741, .227], [.781, .235], [.781, .264], 16).map(([r, y]) => B(y, r)), 160);
+can.add(new THREE.Mesh(lowerGeo, lowMat));
+// the printed pattern is sliced to these exact lengths, so it lines up at both seams
+TOPH = Math.round(shoulderGeo.userData.arc * LW / (2 * Math.PI));
+BOTH = Math.round(lowerGeo.userData.arc * LW / (2 * Math.PI));
 // stand ring and domed base (bare aluminium)
 can.add(new THREE.Mesh(new THREE.LatheGeometry([B(.097,0),B(.095,.25),B(.095,.4),B(.098,.526),B(.104,.534),B(.114,.55),B(.112,.568),
   B(.076,.582),B(.035,.592),B(.017,.596),B(.012,.602),B(.01,.619),B(.012,.635),B(.018,.641),B(.039,.641),B(.087,.641),
