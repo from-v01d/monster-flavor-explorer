@@ -223,9 +223,6 @@ body::after { opacity: .07; }
 .stage { background: radial-gradient(90% 65% at 50% -5%, #232326 0%, #101012 42%, #060606 100%); }
 .stage::before { z-index: 1; height: 30%; }
 #gl { z-index: 1; }
-.floor { position: absolute; left: 0; right: 0; bottom: 0; top: var(--floor, 82%); z-index: 2; pointer-events: none;
-  background: linear-gradient(180deg, rgba(6,6,6,.45) 0%, rgba(6,6,6,.86) 32%, #060606 72%); }
-.floor::before { content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); }
 .dock { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 6px;
   padding: 6px; border-radius: 999px; background: rgba(18,18,20,.72); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px); box-shadow: 0 10px 40px rgba(0,0,0,.5); }
 .dock .idx { position: static; font: 400 15px Anton; letter-spacing: .12em; color: rgba(255,255,255,.45); padding: 0 8px; min-width: 92px; text-align: center; }
@@ -364,7 +361,6 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
     <div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wipe" id="wipe" aria-hidden="true"></div>
     <canvas id="gl"></canvas>
-    <div class="floor" aria-hidden="true"></div>
     <div class="loading" id="loading">Loading 3D…</div>
     <div class="hint" id="hint">Click and drag to spin the can</div>
     <div class="drop">Drop it — the label will wrap around the can</div>
@@ -393,7 +389,7 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 13</span></p>
+    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 14</span></p>
   </aside>
 </div>
 
@@ -776,10 +772,7 @@ function stepDrops(dt, motion) {
 }
 stepDrops(0, 0);
 
-// ── reflection on a glossy studio floor: a mirrored copy of the can, faded by the .floor overlay ──
-const mirror = can.clone(true);
-mirror.children.filter(o => o.isInstancedMesh).forEach(o => mirror.remove(o));
-scene.add(mirror);
+
 
 const texCache = new Map();
 const loader = new THREE.TextureLoader();
@@ -820,9 +813,6 @@ function resize() {
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / r.height;
   camera.position.z = (camera.aspect < .8 ? 17.5 : 13.8) * (cmpF ? (camera.aspect < .8 ? 1.45 : 1.3) : 1);  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld();                         // project() needs the camera's current position
-  const fv = new THREE.Vector3(0, FLOOR_Y, 0).project(camera);
-  $('stage').style.setProperty('--floor', ((1 - (fv.y + 1) / 2) * 100).toFixed(2) + '%');
 }
 new ResizeObserver(resize).observe($('stage'));
 
@@ -881,12 +871,6 @@ renderer.setAnimationLoop(now => {
     can2.rotation.set(rotX, rotY, 0, 'XYZ');
     can2.position.set(-can.position.x, Math.sin(now * .0011 + 1.3) * .1 + .25, 0);
     shadow2.position.x = can2.position.x;
-  }
-  mirror.visible = !cmpF;
-  if (mirror.visible) {
-    mirror.position.set(can.position.x, 2 * FLOOR_Y - can.position.y, 0);
-    mirror.rotation.set(-can.rotation.x, can.rotation.y, 0, 'XYZ');
-    mirror.scale.set(sc, -sc, sc);
   }
   renderer.render(scene, camera);
 });
@@ -1182,7 +1166,7 @@ if (OG) {
   x.fillStyle = '#0a0a0c'; x.fillRect(0, 0, W, Hh);
   const g = x.createRadialGradient(860, 300, 0, 860, 300, 420); g.addColorStop(0, f.a + '88'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
   // render one frame right now: the animation loop may be paused in a background tab
-  swapT = 1; mirror.visible = false; can.rotation.set(.1, 0, 0); can.scale.setScalar(1); can.position.set(0, .25, 0); shadow.position.x = 0;
+  swapT = 1; can.rotation.set(.1, 0, 0); can.scale.setScalar(1); can.position.set(0, .25, 0); shadow.position.x = 0;
   renderer.render(scene, camera);
   const sw = canvas.width, sh2 = canvas.height, crop = Math.min(sw, sh2) * .9;
   x.drawImage(canvas, (sw - crop) / 2, (sh2 - crop) / 2 - sh2 * .02, crop, crop, 860 - 300, 315 - 300, 600, 600);
