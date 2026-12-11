@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Concept demo: an interactive Flavor Explorer for monsterenergy.com — 126 Monster flavors, 3D cans you can spin, filters by line and region.">
+<meta property="og:title" content="Flavor Explorer — a concept for monsterenergy.com">
+<meta property="og:description" content="126 Monster flavors in one place. Spin each can in 3D, filter by line and region. Unofficial concept demo.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#08080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='3' width='14' height='26' rx='3' fill='%23141614'/%3E%3Crect x='10' y='3' width='12' height='3' rx='1' fill='%23c9ced3'/%3E%3Cpath d='M17 9l-5 8h4l-2 7 6-9h-4l3-6z' fill='%237bd400'/%3E%3C/svg%3E">
 <title>Monster flavor explorer — concept demo</title>
-<meta name="claude:search" content="An unofficial concept demo of an interactive catalog of Monster Energy drink flavors. Browse 126 flavors by line and region, filter limited and discontinued editions, and spin a 3D can with the mouse. Dark product showcase with a sidebar list, a 3D stage and a details card.">
+<meta name="claude:search" content="An unofficial concept demo of an interactive catalog of Monster Energy drink flavors. Browse 126 flavors by line and region, filter limited and discontinued editions, and spin a 3D can with the mouse. Opens with a short intro panel; dark product showcase with a sidebar list, a 3D stage and a details card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -110,6 +116,28 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
 .cur.hidden, .cur-dot.hidden { opacity: 0; }
 @media (pointer: coarse) { .cur, .cur-dot { display: none; } }
 
+/* ── intro & about ── */
+.veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(8,8,10,.6); backdrop-filter: blur(10px); transition: opacity .5s, visibility .5s; }
+.veil.gone { opacity: 0; visibility: hidden; }
+.panel { width: min(600px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; background: rgba(16,16,19,.92); border: 1px solid var(--line); border-radius: 22px; padding: clamp(24px, 4vw, 40px); box-shadow: 0 40px 120px rgba(0,0,0,.6); }
+.kick { display: inline-flex; align-items: center; gap: 8px; font: 700 12px Manrope; color: rgba(255,255,255,.65); }
+.kick::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c2); box-shadow: 0 0 12px var(--c2); }
+.panel h2 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: clamp(34px, 6vw, 52px); line-height: 1.02; letter-spacing: -.02em; margin: 14px 0 14px; }
+.panel h2 em { font-style: normal; color: var(--c2); }
+.panel h3 { font: 800 15px Manrope; margin: 22px 0 8px; }
+.panel p, .panel li { font-size: 15.5px; line-height: 1.6; color: rgba(255,255,255,.8); }
+.panel ul { padding-left: 18px; display: grid; gap: 4px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 24px 0; }
+.stat { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: rgba(255,255,255,.03); }
+.stat b { display: block; font: 900 28px Unbounded; }
+.stat span { font-size: 12.5px; color: rgba(255,255,255,.6); }
+.go { width: 100%; height: 54px; border: 0; border-radius: 14px; background: var(--c2); color: #0b0b0b; font: 800 16px Manrope; transition: transform .2s, filter .2s; }
+.go:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.fine { font-size: 12px !important; color: rgba(255,255,255,.45) !important; margin-top: 14px; text-align: center; }
+.x { float: right; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: #fff; font-size: 18px; }
+.about-btn { margin-top: 12px; height: 34px; padding: 0 12px; font-size: 12px; border-radius: 9px; }
+.nav2 { display: none; }
+@media (max-width: 600px) { .stats { grid-template-columns: 1fr; } .stat { display: flex; align-items: baseline; gap: 10px; } .stat b { font-size: 22px; } }
 .menu-btn { display: none; }
 @media (max-width: 980px) {
   body { overflow: auto; }
@@ -119,6 +147,9 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
   .menu-btn { display: block; position: absolute; top: 14px; right: 14px; z-index: 5; }
   .card { border-left: 0; }
   h1 { font-size: 28px; }
+  .nav2 { display: flex; position: absolute; left: 14px; right: 14px; top: 50%; justify-content: space-between; pointer-events: none; z-index: 4; }
+  .nav2 .btn { pointer-events: auto; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: rgba(0,0,0,.45); backdrop-filter: blur(8px); font-size: 18px; }
+  .hint { bottom: 16px; }
 }
 </style>
 <script type="importmap">
@@ -134,6 +165,7 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
     <div class="brand">
       <h2>Flavor<br><em>explorer</em></h2>
       <p>Unofficial concept demo for Monster Energy. Not affiliated with Monster Beverage Corp.</p>
+      <button class="btn about-btn" id="aboutBtn">About this concept</button>
     </div>
     <input class="search" id="search" type="search" placeholder="Find a flavor…" autocomplete="off">
     <div class="filters" id="filters"></div>
@@ -146,7 +178,8 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
     <div class="loading" id="loading">Loading 3D…</div>
     <div class="hint" id="hint">Click and drag to spin the can</div>
     <div class="drop">Drop it — the label will wrap around the can</div>
-    <button class="btn menu-btn" id="menuBtn">List</button>
+    <button class="btn menu-btn" id="menuBtn">All flavors</button>
+    <div class="nav2"><button class="btn" id="prev2" aria-label="Previous flavor">←</button><button class="btn" id="next2" aria-label="Next flavor">→</button></div>
   </section>
 
   <aside class="card" id="card">
@@ -162,12 +195,47 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
       <div class="auto" id="auto" role="switch" aria-checked="false" tabindex="0"><span style="font:700 12px Manrope">Auto</span><i></i></div>
     </div>
     <div class="ctrl" style="padding-top:10px">
-      <button class="btn" id="upBtn" style="flex:1">Your own label…</button>
+      <button class="btn" id="upBtn" style="flex:1">Try your own label art…</button>
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Not affiliated with Monster Beverage Corp. The cans are drawn in the style of each line, without the official logo. Data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia. You can drop your own label right onto the can or pick it with the button: a flat label layout works best — a landscape image around 4:3, with the center facing front. It is saved only in this browser.</p>
+    <p class="note">Placeholder can art: the official Monster logo and label designs are trademarks and are not used in this concept. With official label files, each can shows its real design automatically. Try it now: drop any image onto the can. Flavor data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia.</p>
   </aside>
+</div>
+
+<div class="veil" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="panel">
+    <span class="kick">A concept for monsterenergy.com</span>
+    <h2 id="introTitle">Flavor <em>Explorer</em></h2>
+    <p>Every Monster flavor in one place. Browse the whole range, filter it by line and region, and spin each can in 3D.</p>
+    <div class="stats">
+      <div class="stat"><b>126</b><span>flavors, from 2002 to 2026</span></div>
+      <div class="stat"><b>15</b><span>product lines</span></div>
+      <div class="stat"><b>13</b><span>country sites checked</span></div>
+    </div>
+    <button class="go" id="introGo">Start exploring</button>
+    <p class="fine">Unofficial concept · placeholder can art until official brand assets are provided</p>
+  </div>
+</div>
+
+<div class="veil gone" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="panel">
+    <button class="x" id="aboutClose" aria-label="Close">✕</button>
+    <span class="kick">About this concept</span>
+    <h2 id="aboutTitle" style="font-size:34px">What it <em>does</em></h2>
+    <ul>
+      <li>126 flavors across 15 lines: Original, Ultra, Juice, Java, Rehab, Nitro, Reserve, athlete editions, Europe- and Japan-only releases and discontinued classics.</li>
+      <li>A real-time 3D can for every flavor: drag to spin it from any angle.</li>
+      <li>Search and filters by line, region, new releases, limited editions and what is on sale now.</li>
+      <li>Works on desktop and phones.</li>
+    </ul>
+    <h3>Ready for official brand assets</h3>
+    <p>The cans use placeholder art, because the official logo and label designs are trademarks. Once the official label files and logo are added, every can wraps its real design automatically, with no code changes. You can preview this now: drop any image onto the can.</p>
+    <h3>Open to changes</h3>
+    <p>This demo is a starting point. Everything can be adjusted, from small edits to a complete redesign built around brand guidelines, content and technical requirements.</p>
+    <h3>Keyboard</h3>
+    <p>← → or ↑ ↓ switch flavors. Esc closes this window.</p>
+  </div>
 </div>
 
 <div class="cur" id="cur"><span id="curTxt">SPIN</span></div>
@@ -509,6 +577,9 @@ function show(i, dir, instant) {
   $('idx').innerHTML = `<b>${String(idx+1).padStart(3,'0')}</b> / ${String(list.length).padStart(3,'0')}`;
   [...$('list').querySelectorAll('.item')].forEach(b => b.classList.toggle('on', +b.dataset.i === idx));
   const on = $('list').querySelector('.item.on'); if (on) on.scrollIntoView({ block: 'nearest', behavior: instant ? 'auto' : 'smooth' });
+  // prepare the neighbouring cans in idle time so switching feels instant
+  const idle = window.requestIdleCallback || (cb => setTimeout(cb, 300));
+  idle(() => { if (list.length > 1) { labelTexture(list[(idx + 1) % list.length]); labelTexture(list[(idx - 1 + list.length) % list.length]); } });
   const card = $('card'); card.classList.add('out');
   setTimeout(() => {
     $('line').textContent = f.l;
@@ -528,8 +599,22 @@ const prev = () => list.length && show(idx - 1, -1);
 $('next').onclick = () => { next(); resetAuto(); };
 $('prev').onclick = () => { prev(); resetAuto(); };
 $('menuBtn').onclick = () => $('side').classList.toggle('open');
+$('prev2').onclick = () => { prev(); resetAuto(); };
+$('next2').onclick = () => { next(); resetAuto(); };
+const closeIntro = () => $('intro').classList.add('gone');
+$('introGo').onclick = closeIntro;
+$('intro').onclick = e => { if (e.target === $('intro')) closeIntro(); };
+$('aboutBtn').onclick = () => $('about').classList.remove('gone');
+$('aboutClose').onclick = () => $('about').classList.add('gone');
+$('about').onclick = e => { if (e.target === $('about')) $('about').classList.add('gone'); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeIntro(); $('about').classList.add('gone'); }
+  if (e.key === 'Enter' && !$('intro').classList.contains('gone')) { e.preventDefault(); closeIntro(); }
+});
+if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag to spin the can';
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
+  if (!$('intro').classList.contains('gone') || !$('about').classList.contains('gone')) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); next(); resetAuto(); }
   if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); prev(); resetAuto(); }
 });
