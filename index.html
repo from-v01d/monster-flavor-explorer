@@ -272,7 +272,7 @@ h1 { font-size: 46px; line-height: .95; letter-spacing: .005em; }
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Placeholder can art: the official Monster logo and label designs are trademarks and are not used in this concept. With official label files, each can shows its real design automatically. Try it now: drop any image onto the can. Flavor data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia. <span style="opacity:.6">Version 7</span></p>
+    <p class="note">Placeholder can art: the official Monster logo and label designs are trademarks and are not used in this concept. With official label files, each can shows its real design automatically. Try it now: drop any image onto the can. Flavor data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia. <span style="opacity:.6">Version 8</span></p>
   </aside>
 </div>
 
@@ -372,7 +372,7 @@ const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Mat
 const shortName = n => n.replace(/\s*\(.*?\)\s*/g,' ').replace(/^(Ultra|Rehab|Java|Hydro|Reserve|Espresso|Muscle|Dragon Tea|MAXX|Nitro|Dub|Extra Strength|Killer Brew|Super Fuel)\s+/,'').trim() || n;
 
 // ══════════ LABEL (drawn on a canvas and wrapped around the can) ══════════
-const LW = 2048, LH = 1480;
+const LW = 2048, LH = 1700;
 function bolt(ctx, x, y, w, h, fill, stroke) {
   const P = [[.56,0],[.16,.55],[.44,.55],[.28,1],[.86,.38],[.57,.38],[.76,0]];
   ctx.beginPath(); P.forEach(([px,py],i) => ctx[i?'lineTo':'moveTo'](x + px*w, y + py*h)); ctx.closePath();
@@ -509,7 +509,7 @@ const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-4, 5, 6
 const rim = new THREE.DirectionalLight(0xffffff, 1.4); rim.position.set(6, 2, -4); scene.add(rim);
 
 // ── can model: a 16 fl oz / 500 ml can, Ø 66 mm ──
-const H = 4.5, Rr = 1;
+const H = 5.2, Rr = 1;
 const can = new THREE.Group(); scene.add(can);
 // fine brushing on the aluminium: grey lines along the lathe profile become rings on the lid
 function brushCanvas() {
@@ -525,16 +525,21 @@ can.add(body);
 
 const V = (r, y) => new THREE.Vector2(r, y);
 const top = H/2, bot = -H/2;
-// coloured ring where the print meets the shoulder: its own ring, nothing laid on top
-const neckMat = new THREE.MeshPhysicalMaterial({ metalness: .2, roughness: .45, clearcoat: .6, side: THREE.DoubleSide });
-can.add(new THREE.Mesh(new THREE.LatheGeometry([V(1, top), V(.997, top+.035), V(.99, top+.07)], 160), neckMat));
-// shoulder, two neck beads, rolled rim, countersink and lid panel
-const TOP = [[0.993,0.070],[0.982,0.140],[0.964,0.220],[0.939,0.300],[0.914,0.370],[0.897,0.420],[0.891,0.455],[0.894,0.480],[0.889,0.505],[0.894,0.530],[0.889,0.555],[0.891,0.585],[0.898,0.615],[0.901,0.645],[0.896,0.672],[0.883,0.686],[0.869,0.684],[0.860,0.666],[0.856,0.635],[0.849,0.610],[0.836,0.596],[0.819,0.600],[0.809,0.607],[0.640,0.607],[0.200,0.607],[0.000,0.607]];
-can.add(new THREE.Mesh(new THREE.LatheGeometry(TOP.map(([r, y]) => V(r, top + y)), 160), alu));
-// bottom: taper, stand ring and the domed base
-const BOT = [[0,-.17],[.3,-.18],[.55,-.22],[.7,-.29],[.75,-.335],[.79,-.37],[.83,-.385],[.87,-.37],[.92,-.31],[.965,-.21],[.99,-.1],[1,0]];
-can.add(new THREE.Mesh(new THREE.LatheGeometry(BOT.map(([r, y]) => V(r, bot + y)), 160), alu));
-const LID = top + .607;
+// printed metal: the shoulder and the lower taper carry the can colour, like on real cans
+const neckMat = new THREE.MeshPhysicalMaterial({ metalness: .45, roughness: .28, clearcoat: 1, clearcoatRoughness: .06, side: THREE.DoubleSide });
+// short smooth shoulder up to the neck (printed)
+const SHOULDER = [[1,0],[.997,.05],[.986,.11],[.966,.17],[.94,.23],[.913,.29],[.893,.34],[.882,.38]];
+can.add(new THREE.Mesh(new THREE.LatheGeometry(SHOULDER.map(([r, y]) => V(r, top + y)), 160), neckMat));
+// neck, rolled rim, countersink and lid panel (bare aluminium)
+const RIM = [[.882,.38],[.879,.41],[.884,.44],[.89,.47],[.889,.495],[.879,.512],[.864,.516],[.852,.507],[.848,.485],[.842,.462],
+  [.826,.448],[.806,.452],[.795,.458],[.6,.458],[.25,.458],[0,.458]];
+can.add(new THREE.Mesh(new THREE.LatheGeometry(RIM.map(([r, y]) => V(r, top + y)), 160), alu));
+// lower taper (printed), then the stand ring and domed base (bare aluminium)
+const LOWER = [[.955,-.17],[.982,-.1],[.996,-.04],[1,0]];
+can.add(new THREE.Mesh(new THREE.LatheGeometry(LOWER.map(([r, y]) => V(r, bot + y)), 160), neckMat));
+const BASE = [[0,-.15],[.35,-.16],[.6,-.2],[.74,-.26],[.79,-.3],[.83,-.313],[.87,-.3],[.915,-.25],[.955,-.17]];
+can.add(new THREE.Mesh(new THREE.LatheGeometry(BASE.map(([r, y]) => V(r, bot + y)), 160), alu));
+const LID = top + .458;
 
 // pull tab and rivet
 const tabShape = new THREE.Shape();
@@ -557,7 +562,7 @@ const sh = document.createElement('canvas'); sh.width = sh.height = 256;
 const sx = sh.getContext('2d'); const sg = sx.createRadialGradient(128,128,0,128,128,128);
 sg.addColorStop(0,'rgba(0,0,0,.6)'); sg.addColorStop(1,'rgba(0,0,0,0)'); sx.fillStyle = sg; sx.fillRect(0,0,256,256);
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
-shadow.rotation.x = -Math.PI/2; shadow.position.y = bot - .9; scene.add(shadow);
+shadow.rotation.x = -Math.PI/2; shadow.position.y = bot - .75; scene.add(shadow);
 
 
 
@@ -637,7 +642,7 @@ function labelTexture(f) {
 }
 function paint(f, lm, nm, tm) {
   lm.map = labelTexture(f); lm.needsUpdate = true;
-  nm.color.set(f.a);
+  nm.color.set(mix(f.c, '#000000', lum(f.c) > .45 ? .05 : .12));
   tm.color.set(f.l === 'Ultra' || f.l === 'Original' ? '#c9ced3' : mix(f.a, '#c9ced3', .5));
 }
 function applyFlavor(f) { paint(f, labelMat, neckMat, tabMat); }
@@ -647,7 +652,7 @@ function resize() {
   const r = $('stage').getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / r.height;
-  camera.position.z = (camera.aspect < .8 ? 19 : 15) * (cmpF ? (camera.aspect < .8 ? 1.45 : 1.3) : 1);  camera.updateProjectionMatrix();
+  camera.position.z = (camera.aspect < .8 ? 20.5 : 16.2) * (cmpF ? (camera.aspect < .8 ? 1.45 : 1.3) : 1);  camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe($('stage'));
 
@@ -882,7 +887,7 @@ function startMusic() {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
-    const out = actx.createGain(); out.gain.setValueAtTime(0, actx.currentTime); out.gain.linearRampToValueAtTime(.055, actx.currentTime + 5);
+    const out = actx.createGain(); out.gain.setValueAtTime(0, actx.currentTime); out.gain.linearRampToValueAtTime(.35, actx.currentTime + 4);
     out.connect(actx.destination);
     // reverb from a decaying noise impulse
     const len = actx.sampleRate * 3.5, imp = actx.createBuffer(2, len, actx.sampleRate);
