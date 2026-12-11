@@ -403,7 +403,7 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 24</span></p>
+    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 25</span></p>
   </aside>
 </div>
 
@@ -734,10 +734,11 @@ can.add(new THREE.Mesh(lowerGeo, lowMat));
 // the printed pattern is sliced to these exact lengths, so it lines up at both seams
 TOPH = Math.round(shoulderGeo.userData.arc * LW / (2 * Math.PI));
 BOTH = Math.round(lowerGeo.userData.arc * LW / (2 * Math.PI));
-// stand ring and domed base (bare aluminium)
-can.add(new THREE.Mesh(new THREE.LatheGeometry([B(.097,0),B(.095,.25),B(.095,.4),B(.098,.526),B(.104,.534),B(.114,.55),B(.112,.568),
-  B(.076,.582),B(.035,.592),B(.017,.596),B(.012,.602),B(.01,.619),B(.012,.635),B(.018,.641),B(.039,.641),B(.087,.641),
-  B(.147,.658),B(.203,.711)], 160), alu));
+// stand ring and domed base (bare aluminium), squashed in height so the unprinted band under the label is shorter
+const BK = .65, Bb = (y, r) => B(.203 - (.203 - y) * BK, r);
+can.add(new THREE.Mesh(new THREE.LatheGeometry([Bb(.097,0),Bb(.095,.25),Bb(.095,.4),Bb(.098,.526),Bb(.104,.534),Bb(.114,.55),Bb(.112,.568),
+  Bb(.076,.582),Bb(.035,.592),Bb(.017,.596),Bb(.012,.602),Bb(.01,.619),Bb(.012,.635),Bb(.018,.641),Bb(.039,.641),Bb(.087,.641),
+  Bb(.147,.658),Bb(.203,.711)], 160), alu));
 const LID = top + (3.805 - 3.456) * MS, LIDR = .525 * MS;   // lid panel height and radius
 
 // ── lid, laid out like a real 202 end seen from above (front = +z):
@@ -824,7 +825,7 @@ const sh = document.createElement('canvas'); sh.width = sh.height = 256;
 const sx = sh.getContext('2d'); const sg = sx.createRadialGradient(128,128,0,128,128,128);
 sg.addColorStop(0,'rgba(0,0,0,.6)'); sg.addColorStop(1,'rgba(0,0,0,0)'); sx.fillStyle = sg; sx.fillRect(0,0,256,256);
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
-const FLOOR_Y = .25 + bot - (.264 - .01) * MS - .14;                    // just under the lowest point of the floating can
+const FLOOR_Y = .25 + bot - (.264 - (.203 - (.203 - .01) * BK)) * MS - .14;                    // just under the lowest point of the floating can
 shadow.rotation.x = -Math.PI/2; shadow.position.y = FLOOR_Y + .003; scene.add(shadow);
 
 
