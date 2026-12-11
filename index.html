@@ -391,7 +391,7 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 19</span></p>
+    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 20</span></p>
   </aside>
 </div>
 
@@ -505,34 +505,66 @@ function fitText(ctx, text, maxW, size, font) {
   while (ctx.measureText(text).width > maxW && s > 20) { s -= 4; ctx.font = `${s}px ${font}`; }
   return s;
 }
-function drawLabel(f) {
-  const cv = document.createElement('canvas'); cv.width = LW; cv.height = LH;
+// The printed background (colour + line pattern) is drawn once for the whole printed area:
+// the shoulder above the label, the label itself and the lower taper below it. Each part
+// takes its own slice, so the pattern runs on across the seams instead of stopping.
+const TOPH = 152, BOTH = 40;   // arc length of the printed shoulder / lower taper, in label pixels (326 px per unit)
+const backdropCache = new Map();
+function drawBackdrop(f) {
+  if (backdropCache.has(f.id)) return backdropCache.get(f.id);
+  const EH = TOPH + LH + BOTH;
+  const cv = document.createElement('canvas'); cv.width = LW; cv.height = EH;
   const x = cv.getContext('2d'), R = rng(f.id * 7919 + 13);
-  const c = f.c, a = f.a, light = lum(c) > .45, ink = light ? '#121212' : '#ffffff';
-  const g = x.createLinearGradient(0,0,0,LH);
+  const c = f.c, a = f.a, ink = lum(c) > .45 ? '#121212' : '#ffffff';
+  const g = x.createLinearGradient(0, TOPH, 0, TOPH + LH);   // beyond its ends it keeps the end colours
   g.addColorStop(0, mix(c,'#000000',.18)); g.addColorStop(.35, c); g.addColorStop(1, mix(c,'#000000',.3));
-  x.fillStyle = g; x.fillRect(0,0,LW,LH);
-
-  // texture per line
+  x.fillStyle = g; x.fillRect(0, 0, LW, EH);
   x.save();
   if (f.l === 'Ultra') {           // textured matte can
     x.globalAlpha = .07; x.strokeStyle = ink; x.lineWidth = 3;
-    for (let i = -LH; i < LW; i += 14) { x.beginPath(); x.moveTo(i,0); x.lineTo(i+LH,LH); x.stroke(); }
+    for (let i = -EH; i < LW; i += 14) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + EH, EH); x.stroke(); }
   } else if (f.l === 'Juice' || f.l === 'Super Fuel') { // bright artwork
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 76; i++) {
       x.globalAlpha = .1 + R()*.18; x.fillStyle = [a, mix(a,'#ffffff',.4), mix(c,'#ffffff',.3), mix(a,c,.5)][i%4];
-      x.beginPath(); x.arc(R()*LW, R()*LH, 20 + R()*120, 0, 7); x.fill();
+      x.beginPath(); x.arc(R()*LW, R()*EH, 20 + R()*120, 0, 7); x.fill();
     }
   } else if (f.l === 'Java') {
-    x.fillStyle = mix(c,'#f3e6cf',.55); x.globalAlpha = .9; x.fillRect(0, LH*.8, LW, LH*.2);
+    x.fillStyle = mix(c,'#f3e6cf',.55); x.globalAlpha = .9; x.fillRect(0, TOPH + LH*.8, LW, LH*.2 + BOTH);
   } else if (f.l === 'Rehab') {
     x.globalAlpha = .14; x.fillStyle = a;
-    for (let i = 0; i < 9; i++) x.fillRect(0, LH*.1 + i*LH*.1, LW, LH*.035);
+    for (let i = 0; i < 9; i++) x.fillRect(0, TOPH + LH*.1 + i*LH*.1, LW, LH*.035);
   } else {
     x.globalAlpha = .05; x.fillStyle = ink;
-    for (let i = 0; i < LW; i += 6) x.fillRect(i, 0, 2, LH);
+    for (let i = 0; i < LW; i += 6) x.fillRect(i, 0, 2, EH);
   }
   x.restore();
+  // print grain
+  x.globalAlpha = .05;
+  for (let i = 0; i < 10500; i++) { x.fillStyle = R() > .5 ? '#fff' : '#000'; x.fillRect(R()*LW, R()*EH, 2, 2); }
+  x.globalAlpha = 1;
+  backdropCache.set(f.id, cv);
+  return cv;
+}
+// shoulder ('top') or lower taper ('bot') slice; shifted half a turn because the
+// lathe starts at the front of the can and the label cylinder at the back
+const rimCache = new Map();
+function rimTextures(f) {
+  if (rimCache.has(f.id)) return rimCache.get(f.id);
+  const bd = drawBackdrop(f);
+  const slice = (y0, h) => {
+    const cv = document.createElement('canvas'); cv.width = LW; cv.height = h; const x = cv.getContext('2d');
+    x.drawImage(bd, 0, y0, LW, h, -LW / 2, 0, LW, h); x.drawImage(bd, 0, y0, LW, h, LW / 2, 0, LW, h);
+    return prepTex(new THREE.CanvasTexture(cv));
+  };
+  const r = { top: slice(0, TOPH), bot: slice(TOPH + LH, BOTH) };
+  rimCache.set(f.id, r);
+  return r;
+}
+function drawLabel(f) {
+  const cv = document.createElement('canvas'); cv.width = LW; cv.height = LH;
+  const x = cv.getContext('2d');
+  const c = f.c, a = f.a, light = lum(c) > .45, ink = light ? '#121212' : '#ffffff';
+  x.drawImage(drawBackdrop(f), 0, TOPH, LW, LH, 0, 0, LW, LH);
 
   // ── PREVIEW wrap: no logos; the word runs all the way around the can ──
   const cx = LW/2;
@@ -593,10 +625,6 @@ function drawLabel(f) {
   };
   back(0); back(LW);
 
-  // print grain
-  x.globalAlpha = .05;
-  for (let i = 0; i < 9000; i++) { x.fillStyle = R() > .5 ? '#fff' : '#000'; x.fillRect(R()*LW, R()*LH, 2, 2); }
-  x.globalAlpha = 1;
   return cv;
 }
 
@@ -660,16 +688,27 @@ const V = (r, y) => new THREE.Vector2(r, y);
 const top = H/2, bot = -H/2;
 const T = (y, r) => V(r * MS, top + (y - 3.456) * MS);  // model coordinates above the wall
 const B = (y, r) => V(r * MS, bot + (y - .264) * MS);   // model coordinates below the wall
-// printed metal: the shoulder and the lower taper carry the can colour, like on real cans
+// LatheGeometry spaces its v coordinate by point index; respace it by arc length
+// so the printed pattern is not stretched on the shoulder and the taper
+function latheArc(pts, seg) {
+  const geo = new THREE.LatheGeometry(pts, seg), cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  const uv = geo.attributes.uv;
+  for (let k = 0; k < uv.count; k++) uv.setY(k, cum[k % pts.length] / cum[cum.length - 1]);
+  uv.needsUpdate = true;
+  return geo;
+}
+// printed metal: the shoulder and the lower taper carry the label's colour and pattern, like on real cans
 const neckMat = new THREE.MeshPhysicalMaterial({ metalness: .25, roughness: .4, clearcoat: .55, clearcoatRoughness: .3, envMapIntensity: .85, side: THREE.DoubleSide });
 // shoulder up to the neck (printed)
-can.add(new THREE.Mesh(new THREE.LatheGeometry([T(3.456,.781),T(3.462,.7808),T(3.487,.7675),T(3.562,.727),T(3.651,.6785),T(3.725,.6395),T(3.781,.615)], 160), neckMat));
+can.add(new THREE.Mesh(latheArc([T(3.456,.781),T(3.462,.7808),T(3.487,.7675),T(3.562,.727),T(3.651,.6785),T(3.725,.6395),T(3.781,.615)], 160), neckMat));
 // neck, rolled rim, countersink and lid panel (bare aluminium)
 can.add(new THREE.Mesh(new THREE.LatheGeometry([T(3.781,.615),T(3.817,.61),T(3.837,.6155),T(3.851,.624),T(3.872,.626),T(3.893,.624),
   T(3.9,.621),T(3.9,.615),T(3.9,.61),T(3.896,.604),T(3.883,.597),T(3.869,.589),T(3.865,.579),T(3.867,.568),T(3.874,.5585),
   T(3.88,.532),T(3.879,.4),T(3.879,.2),T(3.879,0)], 160), alu));
 // lower taper (printed)
-can.add(new THREE.Mesh(new THREE.LatheGeometry([B(.203,.711),B(.245,.763),B(.258,.7808),B(.264,.781)], 160), neckMat));
+const lowMat = neckMat.clone();
+can.add(new THREE.Mesh(latheArc([B(.203,.711),B(.245,.763),B(.258,.7808),B(.264,.781)], 160), lowMat));
 // stand ring and domed base (bare aluminium)
 can.add(new THREE.Mesh(new THREE.LatheGeometry([B(.097,0),B(.095,.25),B(.095,.4),B(.098,.526),B(.104,.534),B(.114,.55),B(.112,.568),
   B(.076,.582),B(.035,.592),B(.017,.596),B(.012,.602),B(.01,.619),B(.012,.635),B(.018,.641),B(.039,.641),B(.087,.641),
@@ -703,9 +742,9 @@ shadow.rotation.x = -Math.PI/2; shadow.position.y = FLOOR_Y + .003; scene.add(sh
 
 
 // a second can for compare mode, with its own materials
-const labelMat2 = labelMat.clone(), neckMat2 = neckMat.clone(), tabMat2 = tabMat.clone();
+const labelMat2 = labelMat.clone(), neckMat2 = neckMat.clone(), tabMat2 = tabMat.clone(), lowMat2 = lowMat.clone();
 const can2 = can.clone(true);
-can2.traverse(o => { if (o.isMesh) { if (o.material === labelMat) o.material = labelMat2; else if (o.material === neckMat) o.material = neckMat2; else if (o.material === tabMat) o.material = tabMat2; } });
+can2.traverse(o => { if (o.isMesh) { if (o.material === labelMat) o.material = labelMat2; else if (o.material === neckMat) o.material = neckMat2; else if (o.material === tabMat) o.material = tabMat2; else if (o.material === lowMat) o.material = lowMat2; } });
 can2.visible = false; scene.add(can2);
 const shadow2 = shadow.clone(); shadow2.visible = false; scene.add(shadow2);
 
@@ -812,12 +851,14 @@ function labelTexture(f) {
   texCache.set(f.id, prep(t));
   return t;
 }
-function paint(f, lm, nm, tm) {
+function paint(f, lm, nm, tm, bm) {
   lm.map = labelTexture(f); lm.needsUpdate = true;
-  nm.color.set(mix(f.c, '#000000', .18));             // same as the top edge of the label
+  const rim = rimTextures(f);                          // the label's background, continued
+  nm.map = rim.top; nm.color.set('#ffffff'); nm.needsUpdate = true;
+  if (bm) { bm.map = rim.bot; bm.color.set('#ffffff'); bm.needsUpdate = true; }
   tm.color.set(f.l === 'Ultra' || f.l === 'Original' ? '#c9ced3' : mix(f.a, '#c9ced3', .5));
 }
-function applyFlavor(f) { paint(f, labelMat, neckMat, tabMat); }
+function applyFlavor(f) { paint(f, labelMat, neckMat, tabMat, lowMat); }
 let cmpF = null; // the flavor shown next to the current one in compare mode
 
 function resize() {
@@ -1044,7 +1085,7 @@ $('pickSearch').oninput = renderPick;
 $('pickList').onclick = e => { const b = e.target.closest('.res-item'); if (b) { closeV('pick'); startCompare(ALL[+b.dataset.id]); } };
 $('cmpBtn').onclick = () => { if (cmpF) return stopCompare(); $('pickSearch').value = ''; renderPick(); openV('pick'); setTimeout(() => $('pickSearch').focus(), 50); };
 function startCompare(f) {
-  cmpF = f; paint(f, labelMat2, neckMat2, tabMat2); can2.visible = shadow2.visible = true;
+  cmpF = f; paint(f, labelMat2, neckMat2, tabMat2, lowMat2); can2.visible = shadow2.visible = true;
   $('stage').classList.add('comparing'); $('cmpBtn').textContent = 'Exit compare'; resize(); renderCmp();
 }
 function stopCompare() {
