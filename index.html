@@ -334,7 +334,7 @@ h1 { margin: 18px 0 14px; }
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · flavor data checked December 2026 · <span style="opacity:.6">Version 10</span></p>
+    <p class="note">Concept demo · placeholder can art · flavor data checked December 2026 · <span style="opacity:.6">Version 11</span></p>
   </aside>
 </div>
 
@@ -634,10 +634,9 @@ can2.traverse(o => { if (o.isMesh) { if (o.material === labelMat) o.material = l
 can2.visible = false; scene.add(can2);
 const shadow2 = shadow.clone(); shadow2.visible = false; scene.add(shadow2);
 
-// ── condensation: small 3D water drops that form, grow, merge and run down ──
-// Each drop is a flattened glass-like sphere (water: ior 1.33) sitting on the label,
-// with its own squash and tilt so no two look alike. Big drops break loose, run in
-// stick-slip jumps and leave tiny beads behind them.
+// ── condensation: small 3D water drops ──
+// Each drop is a flattened glass-like sphere (water: ior 1.33) sitting on the label, with its
+// own squash and tilt. They form and grow slowly; they slide only when the can is moved.
 const DROPS_MAX = 220, TAU = Math.PI * 2;
 const dropGeo = new THREE.SphereGeometry(1, 20, 14);
 const dropMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .03, transmission: 1, thickness: .05, ior: 1.33,
@@ -650,52 +649,65 @@ const drops = [], DR = rng(99);
 const yMin = bot + .1, yMax = top - .08;
 const newDrop = tiny => ({ a: DR() * TAU, y: yMin + DR() * (yMax - yMin),
   r: tiny ? .0035 + DR() * .004 : .005 + DR() * .008, g: tiny ? 0 : .005 + DR() * .011, lim: .02 + DR() * .015,
-  v: 0, run: false, stick: 0, wob: DR() * 9,
+  vy: 0, vc: 0, wob: DR() * 9,
   sx: .7 + DR() * .6, sy: .7 + DR() * .6, sz: .35 + DR() * .2, rot: (DR() - .5) * 1.2 });
 for (let i = 0; i < 150; i++) { const tiny = i < 50, d = newDrop(tiny); if (!tiny) d.r = .005 + Math.pow(DR(), 1.6) * .02; drops.push(d); }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
 const _up = new THREE.Vector3(0, 1, 0), _out = new THREE.Vector3(0, 0, 1);
-function stepDrops(dt) {
-  if (drops.length < 170 && DR() < dt * 9) drops.push(newDrop(DR() < .3));
-  let running = 0;
+// Physics: gravity is pulled into the can's own frame, split into the part along the can's
+// axis and the part around it. Drops only slide while the can is being moved (dragged or
+// still spinning from a throw), always towards "down" for the current tilt; at rest they
+// only grow slowly. They stretch only while sliding, along the direction they move.
+const _g = new THREE.Vector3(), _qi = new THREE.Quaternion();
+let shake = 0;                                   // 0…1, how much the can is being moved right now
+function stepDrops(dt, motion) {
+  shake += (Math.min(1, (motion || 0) / 2.5) - shake) * (1 - Math.exp(-dt * 4));
+  _qi.copy(can.quaternion).invert(); _g.set(0, -1, 0).applyQuaternion(_qi);   // gravity in can space
+  if (drops.length < 165 && DR() < dt * 4) drops.push(newDrop(DR() < .35));
   for (const d of drops) {
-    if (!d.run) { d.r += d.g * dt; if (d.g && d.r > d.lim) { d.run = true; d.stick = 0; } }
-    else {
-      running++;
-      if (d.stick > 0) d.stick -= dt;                                          // caught on the surface for a moment
-      else {
-        d.v = Math.min(.95, d.v + 1.1 * dt); d.y -= d.v * dt;
-        if (DR() < dt * .9) { d.stick = .08 + DR() * .45; d.v *= .2; }         // stick-slip
-      }
-      d.a += Math.sin(d.y * 9 + d.wob) * .0009;
-      d.r = Math.max(.011, d.r - dt * .0018);
-      if (DR() < dt * 6 && drops.length < DROPS_MAX - 4) {                     // tiny beads left in the trail
-        const b = newDrop(true); b.a = d.a + (DR() - .5) * .006; b.y = d.y + d.r * 1.4; b.r = .003 + DR() * .004; drops.push(b);
-      }
+    if (d.g) d.r = Math.min(d.lim, d.r + d.g * dt * .5);                         // condensation keeps forming
+    const ca = Math.cos(d.a), sa = Math.sin(d.a);
+    const gAxis = _g.y, gAround = _g.x * ca - _g.z * sa, gOut = _g.x * sa + _g.z * ca;
+    const grip = Math.max(0, Math.min(1, (d.r - .009) / .02));                    // tiny beads stay put
+    const k = shake * grip * (1 + Math.max(0, gOut) * .6) * .32;                  // hanging under the can: slides easier
+    d.vy += (gAxis * k - d.vy) * (1 - Math.exp(-dt * 2.5));                      // smooth start and stop
+    d.vc += (gAround * k - d.vc) * (1 - Math.exp(-dt * 2.5));
+    d.y += d.vy * dt; d.a += d.vc * dt;
+    const sp = Math.hypot(d.vy, d.vc);
+    if (sp > .02 && DR() < dt * 3 && drops.length < DROPS_MAX - 4) {              // a few tiny beads left behind
+      const b = newDrop(true); b.a = d.a - d.vc * .05; b.y = d.y - d.vy * .05; b.r = .003 + DR() * .003; drops.push(b);
     }
   }
-  if (running < 2 && DR() < dt * 1.2) {                                        // keep something moving on the can
-    const big = drops.filter(d => !d.run && d.g && d.r > .015);
-    if (big.length) big[Math.floor(DR() * big.length)].run = true;
+  for (const p of drops) {                                                       // a sliding drop swallows what it meets
+    if (p.dead || Math.hypot(p.vy, p.vc) < .01) continue;
+    for (const q of drops) {
+      if (q === p || q.dead) continue;
+      let da = Math.abs(q.a - p.a) % TAU; if (da > Math.PI) da = TAU - da;
+      const dy = q.y - p.y, rr = p.r + q.r;
+      if (da * da + dy * dy < rr * rr * .8) { p.r = Math.min(.034, Math.hypot(p.r, q.r)); p.lim = Math.max(p.lim, p.r); q.dead = true; }
+    }
   }
-  for (const p of drops) if (p.run) for (const q of drops) {                    // a running drop swallows what it meets
-    if (q === p || q.dead || p.dead) continue;
-    let da = Math.abs(q.a - p.a) % TAU; if (da > Math.PI) da = TAU - da;
-    const dy = q.y - p.y, rr = p.r + q.r;
-    if (da * da + dy * dy < rr * rr) { p.r = Math.min(.034, Math.hypot(p.r, q.r)); q.dead = true; }
-  }
-  for (let i = drops.length - 1; i >= 0; i--) if (drops[i].dead || drops[i].y < yMin) drops.splice(i, 1);
+  for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; if (d.dead || d.y < yMin || d.y > yMax) drops.splice(i, 1); }
   drops.forEach((d, i) => {
-    const run = d.run && d.stick <= 0, st = run ? 1 + Math.min(.9, d.v * 1.5) : 1;
-    _p.set(Math.sin(d.a) * (1 + d.r * .12), d.y - (st - 1) * d.r * .45, Math.cos(d.a) * (1 + d.r * .12));
-    _q.setFromAxisAngle(_up, d.a); _q2.setFromAxisAngle(_out, d.run ? 0 : d.rot); _q.multiply(_q2);
-    if (d.run) _s.set(d.r * .85, d.r * st, d.r * .5); else _s.set(d.r * d.sx, d.r * d.sy, d.r * d.sz);
+    const sp = Math.hypot(d.vy, d.vc), m = Math.min(1, sp / .05);                // 0 at rest … 1 sliding
+    if (sp > .004) {                                                              // turn the long axis towards the motion
+      const want = Math.atan2(-d.vc, d.vy);
+      let diff = ((want - d.rot + Math.PI) % TAU + TAU) % TAU - Math.PI;
+      d.rot += diff * Math.min(1, dt * 6 * m + dt);
+    }
+    const st = 1 + Math.min(.9, sp * 6) * m;                                     // stretch only while sliding
+    const sx = d.sx + (.82 - d.sx) * m, sy = d.sy + (st - d.sy) * m;
+    const off = (st - 1) * d.r * .35, dirY = sp ? d.vy / sp : 0, dirC = sp ? d.vc / sp : 0;
+    const aa = d.a - dirC * off, yy = d.y - dirY * off;                           // the tail trails behind the head
+    _p.set(Math.sin(aa) * (1 + d.r * .12), yy, Math.cos(aa) * (1 + d.r * .12));
+    _q.setFromAxisAngle(_up, aa); _q2.setFromAxisAngle(_out, d.rot); _q.multiply(_q2);
+    _s.set(d.r * sx, d.r * sy, d.r * d.sz);
     dropsMesh.setMatrixAt(i, _m.compose(_p, _q, _s));
   });
   dropsMesh.count = dropsMesh2.count = drops.length;
   dropsMesh.instanceMatrix.needsUpdate = true;
 }
-stepDrops(0);
+stepDrops(0, 0);
 
 // ── reflection on a glossy studio floor: a mirrored copy of the can, faded by the .floor overlay ──
 const mirror = can.clone(true);
@@ -748,6 +760,7 @@ function resize() {
 new ResizeObserver(resize).observe($('stage'));
 
 // ── drag to rotate ──
+let lastRotX = .12, lastRotY = -.5;
 let rotY = -.5, rotX = .12, vY = 0, vX = 0, dragging = false, lx = 0, ly = 0, lastMove = 0;
 canvas.addEventListener('pointerdown', e => {
   dragging = true; lx = e.clientX; ly = e.clientY; vY = vX = 0;
@@ -773,7 +786,6 @@ let prevT = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.25, (now - prevT) / 1000); prevT = now;
   const k = dt * 60; // keeps inertia independent of frame rate
-  stepDrops(dt);
   if (!dragging) {
     vY *= Math.pow(.95, k); vX *= Math.pow(.9, k);
     rotY += vY * k + (Math.abs(vY) < .01 ? .25 * dt : 0);
@@ -791,6 +803,10 @@ renderer.setAnimationLoop(now => {
   can.rotation.set(rotX, rotY + extra, 0, 'XYZ');
   can.scale.setScalar(sc);
   can.position.y = Math.sin(now * .0011) * .1 + .25;
+  // movement that counts: the user's turning, not the idle spin or the flavor-switch spin
+  const userMove = dt > 0 ? (Math.abs(rotX - lastRotX) + Math.abs(rotY - lastRotY) - (dragging ? 0 : .25 * dt)) / dt : 0;
+  lastRotX = rotX; lastRotY = rotY;
+  stepDrops(dt, Math.max(0, userMove));
   shadow.material.opacity = .8 - Math.sin(now * .0011) * .15;
   const gap = cmpF ? 1.55 : 0;
   can.position.x += (-gap - can.position.x) * (1 - Math.pow(.88, k)); shadow.position.x = can.position.x;
