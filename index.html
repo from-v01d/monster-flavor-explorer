@@ -391,7 +391,7 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 18</span></p>
+    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 19</span></p>
   </aside>
 </div>
 
@@ -625,11 +625,10 @@ const softbox = (w, h, pos, look, k) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), map: softTex, side: THREE.DoubleSide }));
   m.position.set(...pos); m.lookAt(...look); studio.add(m);
 };
-softbox(6, 13, [-6, 0, 3], [0, 0, 0], 2.6);
-softbox(5, 13, [6.5, 0, 1.5], [0, 0, 0], 1.6);
-softbox(9, 5, [0, 7, 1], [0, 0, 0], 1.8);
+softbox(5, 40, [-6, 0, 3], [0, 0, 0], 2.6);        // tall strips: the highlight runs on over the shoulder
+softbox(4.5, 40, [6.5, 0, 1.5], [0, 0, 0], 1.6);
 softbox(10, 6, [0, 0, -8], [0, 0, 0], .8);
-softbox(10, 7, [0, 1.5, 9], [0, 0, 0], 1.1);                      // soft front fill
+softbox(10, 30, [0, 1.5, 9], [0, 0, 0], .9);                     // soft front fill, tall as well
 softbox(14, 14, [0, -7, 0], [0, 0, 0], .9);                     // light floor
 scene.environment = pmrem.fromScene(studio, 0.02).texture;
 const camera = new THREE.PerspectiveCamera(28, 1, 1, 60);
@@ -662,15 +661,15 @@ const top = H/2, bot = -H/2;
 const T = (y, r) => V(r * MS, top + (y - 3.456) * MS);  // model coordinates above the wall
 const B = (y, r) => V(r * MS, bot + (y - .264) * MS);   // model coordinates below the wall
 // printed metal: the shoulder and the lower taper carry the can colour, like on real cans
-const neckMat = new THREE.MeshPhysicalMaterial({ metalness: .3, roughness: .4, clearcoat: .55, clearcoatRoughness: .3, envMapIntensity: .85, side: THREE.DoubleSide });
+const neckMat = new THREE.MeshPhysicalMaterial({ metalness: .25, roughness: .4, clearcoat: .55, clearcoatRoughness: .3, envMapIntensity: .85, side: THREE.DoubleSide });
 // shoulder up to the neck (printed)
-can.add(new THREE.Mesh(new THREE.LatheGeometry([T(3.456,.781),T(3.487,.7675),T(3.562,.727),T(3.651,.6785),T(3.725,.6395),T(3.781,.615)], 160), neckMat));
+can.add(new THREE.Mesh(new THREE.LatheGeometry([T(3.456,.781),T(3.462,.7808),T(3.487,.7675),T(3.562,.727),T(3.651,.6785),T(3.725,.6395),T(3.781,.615)], 160), neckMat));
 // neck, rolled rim, countersink and lid panel (bare aluminium)
 can.add(new THREE.Mesh(new THREE.LatheGeometry([T(3.781,.615),T(3.817,.61),T(3.837,.6155),T(3.851,.624),T(3.872,.626),T(3.893,.624),
   T(3.9,.621),T(3.9,.615),T(3.9,.61),T(3.896,.604),T(3.883,.597),T(3.869,.589),T(3.865,.579),T(3.867,.568),T(3.874,.5585),
   T(3.88,.532),T(3.879,.4),T(3.879,.2),T(3.879,0)], 160), alu));
 // lower taper (printed)
-can.add(new THREE.Mesh(new THREE.LatheGeometry([B(.203,.711),B(.245,.763),B(.264,.781)], 160), neckMat));
+can.add(new THREE.Mesh(new THREE.LatheGeometry([B(.203,.711),B(.245,.763),B(.258,.7808),B(.264,.781)], 160), neckMat));
 // stand ring and domed base (bare aluminium)
 can.add(new THREE.Mesh(new THREE.LatheGeometry([B(.097,0),B(.095,.25),B(.095,.4),B(.098,.526),B(.104,.534),B(.114,.55),B(.112,.568),
   B(.076,.582),B(.035,.592),B(.017,.596),B(.012,.602),B(.01,.619),B(.012,.635),B(.018,.641),B(.039,.641),B(.087,.641),
@@ -815,7 +814,7 @@ function labelTexture(f) {
 }
 function paint(f, lm, nm, tm) {
   lm.map = labelTexture(f); lm.needsUpdate = true;
-  nm.color.set(mix(f.c, '#000000', lum(f.c) > .45 ? .05 : .12));
+  nm.color.set(mix(f.c, '#000000', .18));             // same as the top edge of the label
   tm.color.set(f.l === 'Ultra' || f.l === 'Original' ? '#c9ced3' : mix(f.a, '#c9ced3', .5));
 }
 function applyFlavor(f) { paint(f, labelMat, neckMat, tabMat); }
