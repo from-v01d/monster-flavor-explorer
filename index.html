@@ -405,8 +405,12 @@ can.add(body);
 
 const V = (r, y) => new THREE.Vector2(r, y);
 const top = H/2;
+// colored band on the shoulder, like on real cans. It is its own ring of the
+// shoulder (no surface on top of another), so it cannot flicker.
+const neckMat = new THREE.MeshStandardMaterial({ metalness: .45, roughness: .4, side: THREE.DoubleSide });
+can.add(new THREE.Mesh(new THREE.LatheGeometry([V(1, top), V(.9925, top+.05), V(.985, top+.1)], 128), neckMat));
 const shoulder = new THREE.LatheGeometry([
-  V(1, top), V(.985, top+.1), V(.93, top+.24), V(.85, top+.36), V(.83, top+.42), V(.835, top+.47),
+  V(.985, top+.1), V(.93, top+.24), V(.85, top+.36), V(.83, top+.42), V(.835, top+.47),
   V(.82, top+.5), V(.79, top+.49), V(.785, top+.44), V(.76, top+.41), V(.6, top+.405), V(.3, top+.41), V(0, top+.41)
 ], 128);
 can.add(new THREE.Mesh(shoulder, alu));
@@ -414,12 +418,6 @@ const bot = -H/2;
 can.add(new THREE.Mesh(new THREE.LatheGeometry([
   V(0, bot-.12), V(.45, bot-.2), V(.72, bot-.3), V(.8, bot-.34), V(.86, bot-.33), V(.95, bot-.22), V(.99, bot-.08), V(1, bot)
 ], 128), alu));
-// colored band on the shoulder, like on real cans
-// The band sits slightly outside the shoulder and is drawn with a depth offset,
-// otherwise it shares the shoulder's surface and flickers (z-fighting).
-const neckMat = new THREE.MeshStandardMaterial({ metalness: .6, roughness: .35, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-const neck = new THREE.Mesh(new THREE.CylinderGeometry(.993, 1.006, .1, 128, 1, true), neckMat);
-neck.position.y = top + .05; can.add(neck);
 
 // pull tab and rivet
 const tabShape = new THREE.Shape();
