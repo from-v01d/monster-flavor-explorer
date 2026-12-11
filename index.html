@@ -415,8 +415,10 @@ can.add(new THREE.Mesh(new THREE.LatheGeometry([
   V(0, bot-.12), V(.45, bot-.2), V(.72, bot-.3), V(.8, bot-.34), V(.86, bot-.33), V(.95, bot-.22), V(.99, bot-.08), V(1, bot)
 ], 128), alu));
 // colored band on the shoulder, like on real cans
-const neckMat = new THREE.MeshStandardMaterial({ metalness: .7, roughness: .3 });
-const neck = new THREE.Mesh(new THREE.CylinderGeometry(.985, 1, .1, 128, 1, true), neckMat);
+// The band sits slightly outside the shoulder and is drawn with a depth offset,
+// otherwise it shares the shoulder's surface and flickers (z-fighting).
+const neckMat = new THREE.MeshStandardMaterial({ metalness: .6, roughness: .35, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(.993, 1.006, .1, 128, 1, true), neckMat);
 neck.position.y = top + .05; can.add(neck);
 
 // pull tab and rivet
@@ -477,8 +479,7 @@ function resize() {
   const r = $('stage').getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / r.height;
-  camera.position.z = camera.aspect < .8 ? 19 : 15;
-  camera.updateProjectionMatrix();
+  camera.position.z = camera.aspect < .8 ? 19 : 15;  camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe($('stage'));
 
