@@ -54,7 +54,6 @@ body {
 .item { width: 100%; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: transparent; color: rgba(255,255,255,.82); text-align: left; border-radius: 2px; font: 600 13px Barlow Condensed; }
 .item:hover { background: rgba(255,255,255,.05); }
 .item.on { background: rgba(255,255,255,.1); color: #fff; }
-.item i { width: 14px; height: 26px; border-radius: 3px 3px 4px 4px; justify-self: center; box-shadow: inset 0 3px 0 rgba(210,215,220,.85), inset -3px 0 4px rgba(0,0,0,.35), inset 3px 0 3px rgba(255,255,255,.25); }
 .item small { font: 600 10px Barlow Condensed; color: rgba(255,255,255,.35); }
 .item .st { color: #ffcf33; margin-right: 4px; font-size: 10px; }
 .empty { padding: 20px 12px; font-size: 13px; color: rgba(255,255,255,.5); }
@@ -180,14 +179,12 @@ h1 { font-size: 46px; line-height: .95; letter-spacing: .005em; }
 .res-item b { display: block; font: 800 14.5px Barlow Condensed; }
 .res-item small { color: rgba(255,255,255,.6); font-size: 12.5px; }
 .res-item em { font-style: normal; font: 800 12px Barlow Condensed; color: var(--c2); }
-.mini { width: 16px; height: 30px; border-radius: 3px 3px 4px 4px; justify-self: center; box-shadow: inset 0 3px 0 rgba(210,215,220,.85), inset -3px 0 4px rgba(0,0,0,.35), inset 3px 0 3px rgba(255,255,255,.25); }
 .tl { display: grid; gap: 4px; margin-top: 18px; }
 .tl-row { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
 .tl-row > b { font: 400 18px Anton; color: rgba(255,255,255,.85); padding-top: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 11px 0 7px; border-radius: 2px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: #fff; font: 600 12.5px Barlow Condensed; }
 .chip:hover { background: rgba(255,255,255,.09); }
-.chip .mini { width: 10px; height: 20px; }
 .chip.off { color: rgba(255,255,255,.55); }
 .pick-list { display: grid; gap: 4px; margin-top: 12px; max-height: 52vh; overflow-y: auto; }
 .cmp { margin-top: 18px; border: 1px solid var(--line); border-radius: 2px; padding: 14px; background: rgba(255,255,255,.03); }
@@ -303,8 +300,8 @@ h1 { margin: 18px 0 14px; }
   transform: scale(0); animation: ripple .65s ease-out forwards; }
 @keyframes ripple { to { transform: scale(1); opacity: 0; } }
 .f.on { box-shadow: 0 0 0 1px var(--c2), 0 0 18px -4px var(--c2); }
-.item i { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
-.item:hover i { transform: rotate(-10deg) translateY(-2px); }
+.item .cn { transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }
+.item:hover .cn { transform: rotate(-10deg) translateY(-2px); }
 .item span { transition: transform .25s; }
 .item:hover span { transform: translateX(3px); }
 
@@ -333,6 +330,21 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
 @media (max-width: 980px) { .marquee .row { font-size: 15vh; } }
 .stage, .stage * { -webkit-user-select: none; user-select: none; }
 ::selection { background: color-mix(in srgb, var(--c2) 35%, transparent); color: #fff; }
+/* ══════════ can icons ══════════ */
+.cn { position: relative; display: block; width: 14px; height: 27px; justify-self: center; margin-top: 2px; border-radius: 3px / 4px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.55), rgba(255,255,255,.3) 26%, rgba(255,255,255,0) 44%, rgba(0,0,0,.42)),
+    linear-gradient(180deg, transparent 40%, var(--a) 40% 54%, transparent 54%),
+    var(--c);
+  box-shadow: 0 2px 6px rgba(0,0,0,.55); }
+.cn::before { content: ""; position: absolute; left: 1px; right: 1px; top: -3px; height: 4px; border-radius: 50% / 70%;
+  background: linear-gradient(90deg, #6f767d, #f1f3f5 34%, #aab1b7 62%, #687078); }
+.cn::after { content: ""; position: absolute; left: 1.5px; right: 1.5px; bottom: -2px; height: 3px; border-radius: 0 0 45% 45%;
+  background: linear-gradient(90deg, #666d74, #dfe3e6 34%, #8b9298); }
+.item.on .cn { box-shadow: 0 0 12px -1px var(--a), 0 2px 6px rgba(0,0,0,.55); }
+.res-item .cn { width: 16px; height: 31px; }
+.chip .cn { width: 10px; height: 19px; margin-top: 2px; }
+.chip .cn::before { top: -2px; height: 3px; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -391,7 +403,7 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 21</span></p>
+    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 22</span></p>
   </aside>
 </div>
 
@@ -713,7 +725,7 @@ can.add(new THREE.Mesh(shoulderGeo, neckMat));
 // neck, rolled rim, countersink and lid panel (bare aluminium)
 can.add(new THREE.Mesh(new THREE.LatheGeometry([T(3.781,.615),T(3.817,.61),T(3.837,.6155),T(3.851,.624),T(3.872,.626),T(3.893,.624),
   T(3.9,.621),T(3.9,.615),T(3.9,.61),T(3.896,.604),T(3.883,.597),T(3.869,.589),T(3.865,.579),T(3.867,.568),T(3.874,.5585),
-  T(3.88,.532),T(3.879,.4),T(3.879,.2),T(3.879,0)], 160), alu));
+  T(3.88,.532),T(3.879,.532)], 160), alu));
 // lower taper (printed)
 const lowMat = neckMat.clone();
 // lower taper: the same kind of rounding where the wall turns in towards the base
@@ -733,6 +745,10 @@ const tabShape = new THREE.Shape();
 tabShape.moveTo(-.17, -.3); tabShape.lineTo(.17, -.3); tabShape.quadraticCurveTo(.24, -.3, .24, -.2);
 tabShape.lineTo(.22, .2); tabShape.quadraticCurveTo(.2, .32, 0, .34); tabShape.quadraticCurveTo(-.2, .32, -.22, .2);
 tabShape.lineTo(-.24, -.2); tabShape.quadraticCurveTo(-.24, -.3, -.17, -.3);
+// finger hole at the back end of the tab, behind the rivet
+const tabHole = new THREE.Path(); tabHole.moveTo(-.1, .17); tabHole.lineTo(.1, .17); tabHole.quadraticCurveTo(.14, .17, .14, .21);
+tabHole.quadraticCurveTo(.12, .28, 0, .28); tabHole.quadraticCurveTo(-.12, .28, -.14, .21); tabHole.quadraticCurveTo(-.14, .17, -.1, .17);
+tabShape.holes.push(tabHole);
 const hole = new THREE.Path(); hole.moveTo(-.11, .06); hole.lineTo(.11, .06); hole.quadraticCurveTo(.13, .22, 0, .24); hole.quadraticCurveTo(-.13, .22, -.11, .06);
 tabShape.holes.push(hole);
 const tabMat = new THREE.MeshPhysicalMaterial({ color: 0xc9ced3, metalness: 1, roughness: .16, clearcoat: .5 });
@@ -741,8 +757,54 @@ tab.rotation.x = -Math.PI/2; tab.scale.setScalar(.88); tab.position.set(0, LID +
 const rivet = new THREE.Mesh(new THREE.CylinderGeometry(.055, .065, .035, 32), alu);
 rivet.position.set(0, LID + .015, .02); can.add(rivet);
 // score line of the opening
-const score = new THREE.Mesh(new THREE.TorusGeometry(.2, .01, 8, 64), alu);
-score.rotation.x = Math.PI/2; score.scale.set(.85, 1.2, .85); score.position.set(0, LID + .004, .37); can.add(score);
+// Lid panel seen from above, drawn as a height map and turned into a normal map, so the
+// pressed details catch the light: brushed rings, a raised bead around the tab, the score
+// line of the opening, a ring around the rivet and the groove of the countersink.
+function lidMaps() {
+  const S = 1024, C = S / 2, PX = C / (.532 * MS);           // pixels per world unit on the panel
+  const zy = z => C + z * PX;                                  // world z (front +) to canvas y (front = bottom)
+  const hc = document.createElement('canvas'); hc.width = hc.height = S; const h = hc.getContext('2d');
+  h.fillStyle = 'rgb(128,128,128)'; h.fillRect(0, 0, S, S);
+  h.filter = 'blur(3px)';
+  h.lineCap = h.lineJoin = 'round';
+  // countersink groove near the edge
+  h.strokeStyle = 'rgb(70,70,70)'; h.lineWidth = 12; h.beginPath(); h.arc(C, C, C - 18, 0, 7); h.stroke();
+  // raised bead: narrow behind the rivet, widening towards the opening at the front
+  const ry = zy(.02);
+  h.strokeStyle = 'rgb(205,205,205)'; h.lineWidth = 16; h.beginPath();
+  h.moveTo(C, ry - 215);
+  h.bezierCurveTo(C + 150, ry - 215, C + 195, ry - 60, C + 240, ry + 130);
+  h.bezierCurveTo(C + 290, ry + 330, C + 220, ry + 420, C, ry + 425);
+  h.bezierCurveTo(C - 220, ry + 420, C - 290, ry + 330, C - 240, ry + 130);
+  h.bezierCurveTo(C - 195, ry - 60, C - 150, ry - 215, C, ry - 215);
+  h.stroke();
+  // score line of the opening, in front of the rivet
+  h.strokeStyle = 'rgb(78,78,78)'; h.lineWidth = 5;
+  h.beginPath(); h.roundRect(C - 120, ry + 150, 240, 215, [40, 40, 110, 110]); h.stroke();
+  // ring pressed around the rivet
+  h.strokeStyle = 'rgb(175,175,175)'; h.lineWidth = 7; h.beginPath(); h.arc(C, ry, 50, 0, 7); h.stroke();
+  h.filter = 'none';
+  // height → normal map
+  const src = h.getImageData(0, 0, S, S).data, nc = document.createElement('canvas'); nc.width = nc.height = S;
+  const nx = nc.getContext('2d'), out = nx.createImageData(S, S), o = out.data, k = 7 / 255;
+  const H = (x, y) => src[((Math.min(S - 1, Math.max(0, y)) * S) + Math.min(S - 1, Math.max(0, x))) * 4];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const dx = (H(x + 1, y) - H(x - 1, y)) * k, dy = (H(x, y + 1) - H(x, y - 1)) * k;
+    let ux = -dx, uy = dy, uz = 1; const l = Math.hypot(ux, uy, uz); ux /= l; uy /= l; uz /= l;
+    const i = (y * S + x) * 4; o[i] = (ux * .5 + .5) * 255; o[i + 1] = (uy * .5 + .5) * 255; o[i + 2] = (uz * .5 + .5) * 255; o[i + 3] = 255;
+  }
+  nx.putImageData(out, 0, 0);
+  // colour: brushed concentric rings
+  const cc = document.createElement('canvas'); cc.width = cc.height = S; const c = cc.getContext('2d'), R = rng(321);
+  c.fillStyle = '#d9dde1'; c.fillRect(0, 0, S, S);
+  for (let r = 4; r < C; r += 1.6) { const v = 190 + R() * 50; c.strokeStyle = `rgba(${v},${v + 3},${v + 6},.35)`; c.lineWidth = 1.2; c.beginPath(); c.arc(C, C, r, 0, 7); c.stroke(); }
+  return { normal: new THREE.CanvasTexture(nc), color: prepTex(new THREE.CanvasTexture(cc)) };
+}
+const LM = lidMaps();
+const lidMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: LM.color, metalness: .55, roughness: .4, normalMap: LM.normal,
+  normalScale: new THREE.Vector2(1.4, 1.4), clearcoat: .3, clearcoatRoughness: .25, envMapIntensity: 1.25 });
+const lidPanel = new THREE.Mesh(new THREE.CircleGeometry(.532 * MS, 128), lidMat);
+lidPanel.rotation.x = -Math.PI / 2; lidPanel.position.y = LID + .0006; can.add(lidPanel);
 
 // soft shadow
 const sh = document.createElement('canvas'); sh.width = sh.height = 256;
@@ -971,7 +1033,7 @@ function apply(first) {
   let html = '', last = '';
   list.forEach((f, i) => {
     if (f.l !== last) { html += `<div class="grp">${f.l}</div>`; last = f.l; }
-    html += `<button class="item" data-i="${i}"><i style="background:linear-gradient(90deg, ${mix(f.c,'#000000',.35)}, ${f.c} 45%, ${f.a} 50%, ${f.c} 55%, ${mix(f.c,'#000000',.45)})"></i><span>${f.lim ? '<span class="st">★</span>' : ''}${f.n}</span><small>${f.y}</small></button>`;
+    html += `<button class="item" data-i="${i}"><i class="cn" style="--c:${f.c};--a:${f.a}"></i><span>${f.lim ? '<span class="st">★</span>' : ''}${f.n}</span><small>${f.y}</small></button>`;
   });
   $('list').innerHTML = html || '<div class="empty">Nothing found.</div>';
   if (!list.length) return;
@@ -1035,7 +1097,7 @@ const openV = id => { VEILS.forEach(v => $(v).classList.add('gone')); $(id).clas
 const closeV = id => $(id).classList.add('gone');
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeV(b.closest('.veil').id));
 ['quiz', 'timeline', 'pick'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeV(id); }));
-const swatch = f => `<i class="mini" style="background:linear-gradient(90deg, ${mix(f.c,'#000000',.35)}, ${f.c} 45%, ${f.a} 50%, ${f.c} 55%, ${mix(f.c,'#000000',.45)})"></i>`;
+const swatch = f => `<i class="cn" style="--c:${f.c};--a:${f.a}"></i>`;
 const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
 // open any flavor, resetting filters if it is hidden by them
