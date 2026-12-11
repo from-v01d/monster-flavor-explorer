@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monster flavor explorer — concept demo</title>
+<meta name="claude:search" content="An unofficial concept demo of an interactive catalog of Monster Energy drink flavors. Browse 126 flavors by line and region, filter limited and discontinued editions, and spin a 3D can with the mouse. Dark product showcase with a sidebar list, a 3D stage and a details card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@property --c1 { syntax: '<color>'; inherits: true; initial-value: #141614; }
+@property --c2 { syntax: '<color>'; inherits: true; initial-value: #7bd400; }
+:root { --c1:#141614; --c2:#7bd400; --panel: rgba(14,14,16,.62); --line: rgba(255,255,255,.09); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: Manrope, system-ui, sans-serif; color: #f4f4f5; background: #08080a; overflow: hidden;
+  transition: --c1 1s ease, --c2 1s ease;
+}
+@media (pointer: fine) { body, body * { cursor: none !important; } }
+
+.app { display: grid; grid-template-columns: 310px 1fr 360px; height: 100vh; }
+
+/* ── list ── */
+.side { background: var(--panel); border-right: 1px solid var(--line); backdrop-filter: blur(20px); display: flex; flex-direction: column; min-height: 0; z-index: 3; }
+.brand { padding: 22px 22px 14px; }
+.brand h2 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 19px; letter-spacing: -.01em; line-height: 1.1; }
+.brand h2 em { font-style: normal; color: var(--c2); transition: color 1s; }
+.brand p { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 6px; }
+.search { margin: 0 18px 10px; width: calc(100% - 36px); background: rgba(255,255,255,.06); border: 1px solid var(--line); color: #fff; font: 500 13px Manrope; padding: 10px 14px; border-radius: 10px; outline: none; }
+.search:focus { border-color: rgba(255,255,255,.3); }
+.search::placeholder { color: rgba(255,255,255,.4); }
+.filters { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 18px 12px; border-bottom: 1px solid var(--line); max-height: 118px; overflow-y: auto; scrollbar-width: none; }
+.f { border: 1px solid var(--line); background: transparent; color: rgba(255,255,255,.75); font: 600 10.5px Manrope; padding: 5px 9px; border-radius: 6px; }
+.f b { font-weight: 500; opacity: .45; margin-left: 3px; }
+.f:hover { color: #fff; border-color: rgba(255,255,255,.3); }
+.f.on { background: var(--c2); color: #0b0b0b; border-color: transparent; }
+.list { flex: 1; overflow-y: auto; padding: 6px 10px 20px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.grp { font: 800 10px Manrope; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.38); padding: 16px 10px 6px; }
+.item { width: 100%; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: transparent; color: rgba(255,255,255,.82); text-align: left; border-radius: 9px; font: 600 13px Manrope; }
+.item:hover { background: rgba(255,255,255,.05); }
+.item.on { background: rgba(255,255,255,.1); color: #fff; }
+.item i { width: 14px; height: 26px; border-radius: 3px 3px 4px 4px; justify-self: center; box-shadow: inset 0 3px 0 rgba(210,215,220,.85), inset -3px 0 4px rgba(0,0,0,.35), inset 3px 0 3px rgba(255,255,255,.25); }
+.item small { font: 600 10px Manrope; color: rgba(255,255,255,.35); }
+.item .st { color: #ffcf33; margin-right: 4px; font-size: 10px; }
+.empty { padding: 20px 12px; font-size: 13px; color: rgba(255,255,255,.5); }
+
+/* ── stage ── */
+.stage { position: relative; min-width: 0; overflow: hidden;
+  background:
+    radial-gradient(55% 60% at 50% 46%, color-mix(in srgb, var(--c2) 38%, transparent) 0%, transparent 70%),
+    radial-gradient(90% 80% at 50% 120%, color-mix(in srgb, var(--c1) 80%, #000) 0%, transparent 70%),
+    #0a0a0c;
+}
+.stage::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 56px 56px; mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent); }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); font: 700 10.5px Manrope; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.45); display: flex; gap: 10px; align-items: center; pointer-events: none; transition: opacity .5s; }
+.hint::before, .hint::after { content: ""; width: 30px; height: 1px; background: rgba(255,255,255,.25); }
+.hint.gone { opacity: 0; }
+.idx { position: absolute; top: 22px; left: 26px; font: 900 12px Unbounded; color: rgba(255,255,255,.4); letter-spacing: .08em; }
+.idx b { color: #fff; }
+.drop { position: absolute; inset: 14px; border: 2px dashed var(--c2); border-radius: 20px; display: grid; place-items: center; font: 800 14px Manrope; letter-spacing: .1em; text-transform: uppercase; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.stage.over .drop { opacity: 1; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; font: 600 13px Manrope; color: rgba(255,255,255,.5); }
+
+/* ── card ── */
+.card { background: var(--panel); border-left: 1px solid var(--line); backdrop-filter: blur(20px); padding: 26px 26px 22px; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; z-index: 3; }
+.line { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; font: 800 10.5px Manrope; letter-spacing: .16em; text-transform: uppercase; padding: 6px 10px; border-radius: 6px; background: rgba(255,255,255,.07); }
+.line::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c2); transition: background 1s; }
+h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line-height: 1.04; letter-spacing: -.02em; margin: 16px 0 12px; overflow-wrap: anywhere; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.bd { font: 700 11px Manrope; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); color: rgba(255,255,255,.85); }
+.bd.lim { background: #ffcf33; color: #111; border-color: transparent; }
+.bd.off { color: #ff8a8a; border-color: rgba(255,138,138,.35); }
+.bd.q { color: rgba(255,255,255,.55); border-style: dashed; }
+.desc { font-size: 14.5px; line-height: 1.6; color: rgba(255,255,255,.82); }
+.specs { margin: 22px 0; border-top: 1px solid var(--line); }
+.specs div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.specs dt { color: rgba(255,255,255,.45); font-weight: 600; }
+.specs dd { font-weight: 700; }
+.colors { display: flex; gap: 8px; align-items: center; font-size: 11px; color: rgba(255,255,255,.45); }
+.colors span { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,.15); }
+.ctrl { margin-top: auto; padding-top: 22px; display: flex; gap: 8px; align-items: center; }
+.btn { height: 44px; padding: 0 16px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: #fff; font: 700 13px Manrope; }
+.btn:hover { background: rgba(255,255,255,.12); }
+.btn.sq { width: 44px; padding: 0; font-size: 17px; }
+.auto { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+.auto i { width: 34px; height: 20px; border-radius: 99px; background: rgba(255,255,255,.18); position: relative; transition: .25s; }
+.auto i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: .25s; }
+.auto.on i { background: var(--c2); }
+.auto.on i::after { left: 17px; }
+.note { font-size: 10px; line-height: 1.5; color: rgba(255,255,255,.32); margin-top: 16px; }
+.swap { transition: opacity .3s, transform .3s; }
+.card.out .swap { opacity: 0; transform: translateY(8px); }
+
+/* ── cursor ── */
+.cur, .cur-dot { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 100; }
+.cur-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; mix-blend-mode: difference; }
+.cur { width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); display: grid; place-items: center;
+  transition: width .25s, height .25s, margin .25s, background .25s, border-color .25s; }
+.cur span { font: 800 8.5px Manrope; letter-spacing: .14em; color: #0b0b0b; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.cur.hover { width: 54px; height: 54px; margin: -27px 0 0 -27px; border-color: var(--c2); }
+.cur.rotate { width: 76px; height: 76px; margin: -38px 0 0 -38px; background: var(--c2); border-color: transparent; }
+.cur.rotate span { opacity: 1; }
+.cur.drag { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: #fff; }
+.cur.drag span { opacity: 1; }
+.cur.hidden, .cur-dot.hidden { opacity: 0; }
+@media (pointer: coarse) { .cur, .cur-dot { display: none; } }
+
+.menu-btn { display: none; }
+@media (max-width: 980px) {
+  body { overflow: auto; }
+  .app { grid-template-columns: 1fr; grid-template-rows: 62vh auto; height: auto; }
+  .side { position: fixed; inset: 0 30% 0 0; transform: translateX(-102%); transition: transform .35s; z-index: 20; }
+  .side.open { transform: none; }
+  .menu-btn { display: block; position: absolute; top: 14px; right: 14px; z-index: 5; }
+  .card { border-left: 0; }
+  h1 { font-size: 28px; }
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <h2>Flavor<br><em>explorer</em></h2>
+      <p>Unofficial concept demo for Monster Energy. Not affiliated with Monster Beverage Corp.</p>
+    </div>
+    <input class="search" id="search" type="search" placeholder="Find a flavor…" autocomplete="off">
+    <div class="filters" id="filters"></div>
+    <div class="list" id="list"></div>
+  </aside>
+
+  <section class="stage" id="stage">
+    <canvas id="gl"></canvas>
+    <div class="idx" id="idx"></div>
+    <div class="loading" id="loading">Loading 3D…</div>
+    <div class="hint" id="hint">Click and drag to spin the can</div>
+    <div class="drop">Drop it — the label will wrap around the can</div>
+    <button class="btn menu-btn" id="menuBtn">List</button>
+  </section>
+
+  <aside class="card" id="card">
+    <span class="line swap" id="line"></span>
+    <h1 class="swap" id="title"></h1>
+    <div class="badges swap" id="badges"></div>
+    <p class="desc swap" id="desc"></p>
+    <dl class="specs swap" id="specs"></dl>
+    <div class="colors swap" id="colors"></div>
+    <div class="ctrl">
+      <button class="btn sq" id="prev" aria-label="Previous">↑</button>
+      <button class="btn sq" id="next" aria-label="Next">↓</button>
+      <div class="auto" id="auto" role="switch" aria-checked="false" tabindex="0"><span style="font:700 12px Manrope">Auto</span><i></i></div>
+    </div>
+    <div class="ctrl" style="padding-top:10px">
+      <button class="btn" id="upBtn" style="flex:1">Your own label…</button>
+      <button class="btn" id="resetBtn" hidden>Reset</button>
+      <input type="file" id="upFile" accept="image/*" hidden>
+    </div>
+    <p class="note">Not affiliated with Monster Beverage Corp. The cans are drawn in the style of each line, without the official logo. Data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia. You can drop your own label right onto the can or pick it with the button: a flat label layout works best — a landscape image around 4:3, with the center facing front. It is saved only in this browser.</p>
+  </aside>
+</div>
+
+<div class="cur" id="cur"><span id="curTxt">SPIN</span></div>
+<div class="cur-dot" id="curDot"></div>
+
+<script src="flavors.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const slugify = n => n.toLowerCase().replace(/[«»"'’]/g, '').replace(/á/g, 'a').replace(/è|é|ê/g, 'e').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const ALL = window.FLAVORS.map((f, i) => ({ ...f, id: i, slug: slugify(f.n) }));
+const OFFICIAL = window.OFFICIAL_ASSETS !== false; // look for official files in the labels/ and brand/ folders
+let LOGO = null;                                   // brand/logo.svg or brand/logo.png, if present
+const $ = id => document.getElementById(id);
+
+// ── colors ──
+const hex2rgb = h => { h = h.replace('#',''); return [0,2,4].map(i => parseInt(h.substr(i,2),16)); };
+const rgb2hex = a => '#' + a.map(v => Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const mix = (a, b, t) => rgb2hex(hex2rgb(a).map((v,i) => v + (hex2rgb(b)[i]-v)*t));
+const lum = h => { const [r,g,b] = hex2rgb(h).map(v => { v/=255; return v<=.03928 ? v/12.92 : ((v+.055)/1.055)**2.4; }); return .2126*r+.7152*g+.0722*b; };
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const shortName = n => n.replace(/\s*\(.*?\)\s*/g,' ').replace(/^(Ultra|Rehab|Java|Hydro|Reserve|Espresso|Muscle|Dragon Tea|MAXX|Nitro|Dub|Extra Strength|Killer Brew|Super Fuel)\s+/,'').trim() || n;
+
+// ══════════ LABEL (drawn on a canvas and wrapped around the can) ══════════
+const LW = 2048, LH = 1480;
+function bolt(ctx, x, y, w, h, fill, stroke) {
+  const P = [[.56,0],[.16,.55],[.44,.55],[.28,1],[.86,.38],[.57,.38],[.76,0]];
+  ctx.beginPath(); P.forEach(([px,py],i) => ctx[i?'lineTo':'moveTo'](x + px*w, y + py*h)); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.lineWidth = 10; ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; ctx.stroke(); }
+}
+function fitText(ctx, text, maxW, size, font) {
+  let s = size; ctx.font = `${s}px ${font}`;
+  while (ctx.measureText(text).width > maxW && s > 20) { s -= 4; ctx.font = `${s}px ${font}`; }
+  return s;
+}
+function drawLabel(f) {
+  const cv = document.createElement('canvas'); cv.width = LW; cv.height = LH;
+  const x = cv.getContext('2d'), R = rng(f.id * 7919 + 13);
+  const c = f.c, a = f.a, light = lum(c) > .45, ink = light ? '#121212' : '#ffffff';
+  const g = x.createLinearGradient(0,0,0,LH);
+  g.addColorStop(0, mix(c,'#000000',.18)); g.addColorStop(.35, c); g.addColorStop(1, mix(c,'#000000',.3));
+  x.fillStyle = g; x.fillRect(0,0,LW,LH);
+
+  // texture per line
+  x.save();
+  if (f.l === 'Ultra') {           // textured matte can
+    x.globalAlpha = .07; x.strokeStyle = ink; x.lineWidth = 3;
+    for (let i = -LH; i < LW; i += 14) { x.beginPath(); x.moveTo(i,0); x.lineTo(i+LH,LH); x.stroke(); }
+  } else if (f.l === 'Juice' || f.l === 'Super Fuel') { // bright artwork
+    for (let i = 0; i < 70; i++) {
+      x.globalAlpha = .1 + R()*.18; x.fillStyle = [a, mix(a,'#ffffff',.4), mix(c,'#ffffff',.3), mix(a,c,.5)][i%4];
+      x.beginPath(); x.arc(R()*LW, R()*LH, 20 + R()*120, 0, 7); x.fill();
+    }
+  } else if (f.l === 'Java') {
+    x.fillStyle = mix(c,'#f3e6cf',.55); x.globalAlpha = .9; x.fillRect(0, LH*.8, LW, LH*.2);
+  } else if (f.l === 'Rehab') {
+    x.globalAlpha = .14; x.fillStyle = a;
+    for (let i = 0; i < 9; i++) x.fillRect(0, LH*.1 + i*LH*.1, LW, LH*.035);
+  } else {
+    x.globalAlpha = .05; x.fillStyle = ink;
+    for (let i = 0; i < LW; i += 6) x.fillRect(i, 0, 2, LH);
+  }
+  x.restore();
+
+  // ── front (the center of the label faces the viewer) ──
+  const cx = LW/2;
+  if (LOGO) {
+    // official logo from brand/ — fitted into the top of the front
+    const bw = 560, bh = LH*.68, s = Math.min(bw / LOGO.naturalWidth, bh / LOGO.naturalHeight);
+    const w = LOGO.naturalWidth*s, h = LOGO.naturalHeight*s;
+    x.drawImage(LOGO, cx - w/2, LH*.05 + (bh - h)/2, w, h);
+  } else {
+    x.save();
+    x.shadowColor = a; x.shadowBlur = 60;
+    bolt(x, cx-200, LH*.07, 400, LH*.56, a, mix(a,'#000000',.45));
+    x.restore();
+    bolt(x, cx-200, LH*.07, 400, LH*.56, a, mix(a,'#000000',.45));
+    x.globalAlpha = .35; bolt(x, cx-150, LH*.12, 170, LH*.26, '#ffffff'); x.globalAlpha = 1;
+  }
+
+  x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.font = '150px Anton'; x.letterSpacing = '4px';
+  if (!LOGO) x.fillText('MONSTER', cx, LH*.775);
+  x.font = '800 44px Manrope'; x.letterSpacing = '22px';
+  x.fillText(f.l === 'Original' || f.l === 'Collabs' ? 'ENERGY' : f.l.toUpperCase(), cx + 11, LH*.82);
+  x.letterSpacing = '0px';
+
+  // flavor name plate
+  const nm = shortName(f.n).toUpperCase();
+  const fs = fitText(x, nm, 520, 86, 'Anton');
+  const tw = Math.min(580, x.measureText(nm).width + 60);
+  x.fillStyle = a; x.beginPath(); x.roundRect(cx - tw/2, LH*.85, tw, fs*1.25, 12); x.fill();
+  x.fillStyle = lum(a) > .45 ? '#111111' : '#ffffff';
+  x.font = `${fs}px Anton`; x.fillText(nm, cx, LH*.85 + fs*1.05);
+
+  if (f.lim) {
+    x.save(); x.translate(cx + 300, LH*.16); x.rotate(.18);
+    x.fillStyle = '#ffcf33'; x.beginPath(); x.roundRect(-150,-38,300,76,38); x.fill();
+    x.fillStyle = '#111'; x.font = '800 30px Manrope'; x.letterSpacing = '4px'; x.fillText('LIMITED', 0, 11); x.letterSpacing = '0px';
+    x.restore();
+  }
+
+  // ── side text ──
+  for (const sx of [LW*.25, LW*.75]) {
+    x.save(); x.translate(sx, LH/2); x.rotate(-Math.PI/2);
+    x.globalAlpha = .55; x.fillStyle = ink; x.font = '800 34px Manrope'; x.letterSpacing = '14px';
+    x.fillText(`${f.l.toUpperCase()} • ${nm} • ${f.y}`, 0, 12);
+    x.restore();
+  }
+
+  // ── back: nutrition, barcode, volume ──
+  const back = ox => {
+    x.save(); x.translate(ox, 0);
+    x.fillStyle = light ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.35)';
+    x.beginPath(); x.roundRect(-250, LH*.1, 500, LH*.52, 18); x.fill();
+    x.fillStyle = ink; x.textAlign = 'left';
+    x.font = '800 30px Manrope'; x.fillText('ENERGY DRINK', -222, LH*.1 + 56);
+    x.font = '500 22px Manrope'; x.globalAlpha = .85;
+    const zero = /Ultra|Zero|Absolutely|Super Dry|Mule/.test(f.n + f.l);
+    const rows = ['Nutrition per 100 ml', `Energy ............. ${zero ? '2' : '47'} kcal`, `Carbohydrates ...... ${zero ? '0.9' : '11'} g`,
+      `  of which sugars .. ${zero ? '0' : '11'} g`, 'Caffeine ........... 32 mg', 'Taurine ............ 400 mg', 'Vitamins B2, B3, B6, B12',
+      `Flavor: ${f.t.toLowerCase()}`, 'Not recommended for children,', 'pregnant or nursing women.'];
+    rows.forEach((r, i) => x.fillText(r, -222, LH*.1 + 108 + i*38));
+    x.globalAlpha = 1;
+    // barcode
+    x.fillStyle = '#ffffff'; x.fillRect(-170, LH*.67, 340, 170);
+    x.fillStyle = '#111111'; let bx = -155;
+    while (bx < 150) { const w = 2 + Math.floor(R()*7); x.fillRect(bx, LH*.67 + 14, w, 118); bx += w + 2 + Math.floor(R()*6); }
+    x.font = '600 20px Manrope'; x.textAlign = 'center'; x.fillText('5 060337 ' + String(500000 + f.id*37).slice(0,6), 0, LH*.67 + 158);
+    x.fillStyle = ink; x.font = '120px Anton'; x.fillText(f.l === 'Java' || f.l === 'Muscle' ? '443 ML' : '500 ML', 0, LH*.95);
+    x.restore();
+  };
+  back(0); back(LW);
+
+  // print grain
+  x.globalAlpha = .05;
+  for (let i = 0; i < 9000; i++) { x.fillStyle = R() > .5 ? '#fff' : '#000'; x.fillRect(R()*LW, R()*LH, 2, 2); }
+  x.globalAlpha = 1;
+  return cv;
+}
+
+// ══════════ 3D SCENE ══════════
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+const env = new RoomEnvironment();
+scene.environment = pmrem.fromScene(env, 0.04).texture;
+env.dispose();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+camera.position.set(0, 0.25, 15);
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 6, 6); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(-6, 2, -4); scene.add(rim);
+
+// 500 ml can proportions: Ø 66 mm, body height ~150 mm
+const H = 4.5, Rr = 1;
+const can = new THREE.Group(); scene.add(can);
+const alu = new THREE.MeshStandardMaterial({ color: 0xd6dade, metalness: 1, roughness: .28, side: THREE.DoubleSide });
+const labelMat = new THREE.MeshPhysicalMaterial({ metalness: .55, roughness: .3, clearcoat: 1, clearcoatRoughness: .12 });
+const body = new THREE.Mesh(new THREE.CylinderGeometry(Rr, Rr, H, 128, 1, true, Math.PI, Math.PI*2), labelMat);
+can.add(body);
+
+const V = (r, y) => new THREE.Vector2(r, y);
+const top = H/2;
+const shoulder = new THREE.LatheGeometry([
+  V(1, top), V(.985, top+.1), V(.93, top+.24), V(.85, top+.36), V(.83, top+.42), V(.835, top+.47),
+  V(.82, top+.5), V(.79, top+.49), V(.785, top+.44), V(.76, top+.41), V(.6, top+.405), V(.3, top+.41), V(0, top+.41)
+], 128);
+can.add(new THREE.Mesh(shoulder, alu));
+const bot = -H/2;
+can.add(new THREE.Mesh(new THREE.LatheGeometry([
+  V(0, bot-.12), V(.45, bot-.2), V(.72, bot-.3), V(.8, bot-.34), V(.86, bot-.33), V(.95, bot-.22), V(.99, bot-.08), V(1, bot)
+], 128), alu));
+// colored band on the shoulder, like on real cans
+const neckMat = new THREE.MeshStandardMaterial({ metalness: .7, roughness: .3 });
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(.985, 1, .1, 128, 1, true), neckMat);
+neck.position.y = top + .05; can.add(neck);
+
+// pull tab and rivet
+const tabShape = new THREE.Shape();
+tabShape.moveTo(-.17, -.3); tabShape.lineTo(.17, -.3); tabShape.quadraticCurveTo(.24, -.3, .24, -.2);
+tabShape.lineTo(.22, .2); tabShape.quadraticCurveTo(.2, .32, 0, .34); tabShape.quadraticCurveTo(-.2, .32, -.22, .2);
+tabShape.lineTo(-.24, -.2); tabShape.quadraticCurveTo(-.24, -.3, -.17, -.3);
+const hole = new THREE.Path(); hole.moveTo(-.11, .06); hole.lineTo(.11, .06); hole.quadraticCurveTo(.13, .22, 0, .24); hole.quadraticCurveTo(-.13, .22, -.11, .06);
+tabShape.holes.push(hole);
+const tabMat = new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: 1, roughness: .22 });
+const tab = new THREE.Mesh(new THREE.ExtrudeGeometry(tabShape, { depth: .025, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 2 }), tabMat);
+tab.rotation.x = -Math.PI/2; tab.position.set(0, top + .43, .12); can.add(tab);
+const rivet = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .04, 24), alu);
+rivet.position.set(0, top + .43, .02); can.add(rivet);
+// score line on the lid
+const score = new THREE.Mesh(new THREE.TorusGeometry(.2, .012, 8, 48), alu);
+score.rotation.x = Math.PI/2; score.scale.set(1, 1.4, 1); score.position.set(0, top + .415, .42); can.add(score);
+
+// soft shadow
+const sh = document.createElement('canvas'); sh.width = sh.height = 256;
+const sx = sh.getContext('2d'); const sg = sx.createRadialGradient(128,128,0,128,128,128);
+sg.addColorStop(0,'rgba(0,0,0,.6)'); sg.addColorStop(1,'rgba(0,0,0,0)'); sx.fillStyle = sg; sx.fillRect(0,0,256,256);
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
+shadow.rotation.x = -Math.PI/2; shadow.position.y = bot - .9; scene.add(shadow);
+
+const texCache = new Map();
+const loader = new THREE.TextureLoader();
+const LS = f => 'monster-label:' + f.n;
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+const prep = t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
+// Official label: labels/<slug>.jpg (or .png). If there is no file, the drawn label stays.
+function tryOfficial(f, exts = ['jpg', 'png']) {
+  if (!exts.length) return;
+  loader.load(`labels/${f.slug}.${exts[0]}`, t => {
+    if (store.get(LS(f))) { t.dispose(); return; }   // a label the user uploaded takes priority
+    const old = texCache.get(f.id); if (old) old.dispose();
+    texCache.set(f.id, prep(t));
+    if (list[idx] && list[idx].id === f.id) applyFlavor(f);
+  }, undefined, () => tryOfficial(f, exts.slice(1)));
+}
+function labelTexture(f) {
+  if (texCache.has(f.id)) return texCache.get(f.id);
+  let t;
+  const saved = store.get(LS(f));
+  if (saved) { t = loader.load(saved); }
+  else if (f.img) { t = loader.load(f.img); }
+  else { t = new THREE.CanvasTexture(drawLabel(f)); if (OFFICIAL) tryOfficial(f); }
+  texCache.set(f.id, prep(t));
+  return t;
+}
+function applyFlavor(f) {
+  labelMat.map = labelTexture(f); labelMat.needsUpdate = true;
+  neckMat.color.set(f.a);
+  tabMat.color.set(f.l === 'Ultra' || f.l === 'Original' ? '#c9ced3' : mix(f.a, '#c9ced3', .5));
+}
+
+function resize() {
+  const r = $('stage').getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height;
+  camera.position.z = camera.aspect < .8 ? 19 : 15;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+// ── drag to rotate ──
+let rotY = -.5, rotX = .12, vY = 0, vX = 0, dragging = false, lx = 0, ly = 0, lastMove = 0;
+canvas.addEventListener('pointerdown', e => {
+  dragging = true; lx = e.clientX; ly = e.clientY; vY = vX = 0;
+  canvas.setPointerCapture(e.pointerId); setCur('drag'); $('hint').classList.add('gone');
+});
+canvas.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+  vY = dx * .011; vX = dy * .009; rotY += vY; rotX += vX; lastMove = performance.now();
+});
+const endDrag = () => { if (!dragging) return; dragging = false; if (performance.now() - lastMove > 80) { vY = vX = 0; } setCur(overStage ? 'rotate' : ''); };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+// ── flavor switch animation ──
+let swapT = 1, swapDir = 1, pendingFlavor = null;
+function swapTo(f, dir) {
+  if (swapT < 1) { applyFlavor(pendingFlavor || f); }
+  pendingFlavor = f; swapDir = dir || 1; swapT = 0;
+}
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+let prevT = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(.25, (now - prevT) / 1000); prevT = now;
+  const k = dt * 60; // keeps inertia independent of frame rate
+  if (!dragging) {
+    vY *= Math.pow(.95, k); vX *= Math.pow(.9, k);
+    rotY += vY * k + (Math.abs(vY) < .01 ? .25 * dt : 0);
+    rotX += vX * k; rotX += (.12 - rotX) * (1 - Math.pow(.975, k));
+  }
+  let extra = 0, sc = 1;
+  if (swapT < 1) {
+    swapT = Math.min(1, swapT + dt / .7);
+    const e = ease(swapT);
+    extra = swapDir * e * Math.PI * 2;
+    sc = 1 - .22 * Math.sin(Math.PI * swapT);
+    if (swapT >= .5 && pendingFlavor) { applyFlavor(pendingFlavor); pendingFlavor = null; }
+    if (swapT >= 1) { rotY += extra; extra = 0; }
+  }
+  can.rotation.set(rotX, rotY + extra, 0, 'XYZ');
+  can.scale.setScalar(sc);
+  can.position.y = Math.sin(now * .0011) * .1 + .25;
+  shadow.material.opacity = .8 - Math.sin(now * .0011) * .15;
+  renderer.render(scene, camera);
+});
+
+// ══════════ DATA, FILTERS, LIST ══════════
+const LINES = ['Original','Ultra','Juice','Java','Rehab','Nitro','Reserve','Collabs','Hydro','MAXX','Extra Strength','Dub','Super Fuel','Dragon Tea','Muscle'];
+const EU = /Europe|UK|Germany|France|Italy|Spain|Portugal|Poland|Czech|Hungary|Netherlands|Sweden|Worldwide/;
+const FILTERS = [
+  { key: 'all', label: 'All', test: () => true },
+  { key: 'lim', label: '★ Limited', test: f => f.lim },
+  { key: 'new', label: 'New', test: f => f.y >= 2025 },
+  { key: 'on', label: 'On sale', test: f => f.s },
+  { key: 'off', label: 'Discontinued', test: f => !f.s },
+  { key: 'eu', label: 'Europe', test: f => EU.test(f.r) },
+  { key: 'jp', label: 'Japan', test: f => /Japan|Worldwide/.test(f.r) },
+  { key: 'ex', label: 'Not in US', test: f => !/US|Worldwide/.test(f.r) },
+];
+let filter = 'all', query = '', list = [], idx = 0;
+$('filters').innerHTML = FILTERS.map(F => `<button class="f${F.key==='all'?' on':''}" data-k="${F.key}">${F.label}<b>${ALL.filter(F.test).length}</b></button>`).join('');
+$('filters').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.k; [...$('filters').children].forEach(x => x.classList.toggle('on', x === b)); apply();
+};
+$('search').oninput = e => { query = e.target.value.trim().toLowerCase(); apply(); };
+
+function apply(first) {
+  const F = FILTERS.find(x => x.key === filter), cur = list[idx];
+  const order = l => { const i = LINES.indexOf(l); return i < 0 ? 99 : i; };
+  list = ALL.filter(f => F.test(f) && (!query || (f.n+' '+f.t+' '+f.l+' '+f.r).toLowerCase().includes(query)))
+            .sort((p, q) => order(p.l) - order(q.l) || p.id - q.id);
+  let html = '', last = '';
+  list.forEach((f, i) => {
+    if (f.l !== last) { html += `<div class="grp">${f.l}</div>`; last = f.l; }
+    html += `<button class="item" data-i="${i}"><i style="background:linear-gradient(90deg, ${mix(f.c,'#000000',.35)}, ${f.c} 45%, ${f.a} 50%, ${f.c} 55%, ${mix(f.c,'#000000',.45)})"></i><span>${f.lim ? '<span class="st">★</span>' : ''}${f.n}</span><small>${f.y}</small></button>`;
+  });
+  $('list').innerHTML = html || '<div class="empty">Nothing found.</div>';
+  if (!list.length) return;
+  const keep = cur ? list.findIndex(f => f.id === cur.id) : -1;
+  show(keep >= 0 ? keep : 0, 1, first);
+}
+$('list').onclick = e => { const b = e.target.closest('.item'); if (b) { go(+b.dataset.i); $('side').classList.remove('open'); } };
+
+function show(i, dir, instant) {
+  idx = (i + list.length) % list.length;
+  const f = list[idx];
+  document.documentElement.style.setProperty('--c1', f.c);
+  document.documentElement.style.setProperty('--c2', f.a);
+  if (instant) applyFlavor(f); else swapTo(f, dir);
+  $('resetBtn').hidden = !store.get(LS(f));
+  $('idx').innerHTML = `<b>${String(idx+1).padStart(3,'0')}</b> / ${String(list.length).padStart(3,'0')}`;
+  [...$('list').querySelectorAll('.item')].forEach(b => b.classList.toggle('on', +b.dataset.i === idx));
+  const on = $('list').querySelector('.item.on'); if (on) on.scrollIntoView({ block: 'nearest', behavior: instant ? 'auto' : 'smooth' });
+  const card = $('card'); card.classList.add('out');
+  setTimeout(() => {
+    $('line').textContent = f.l;
+    $('title').textContent = f.n;
+    $('badges').innerHTML = `<span class="bd">${f.t}</span>` + (f.lim ? '<span class="bd lim">★ Limited</span>' : '') +
+      (f.s ? '<span class="bd">On sale</span>' : '<span class="bd off">Discontinued / not listed</span>') + (f.q ? '<span class="bd q" title="Year or details not confirmed by sources">≈ approximate data</span>' : '');
+    $('desc').textContent = f.d;
+    $('specs').innerHTML = [['Line', f.l], ['Released', f.y], ['Where', f.r], ['Volume', f.l==='Java'||f.l==='Muscle' ? '443 ml' : f.l==='Super Fuel' ? '550 ml' : '355–500 ml']]
+      .map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    $('colors').innerHTML = `<span style="background:${f.c}"></span><span style="background:${f.a}"></span> can colors`;
+    card.classList.remove('out');
+  }, instant ? 0 : 200);
+}
+function go(i) { if (i !== idx) show(i, i > idx ? 1 : -1); }
+const next = () => list.length && show(idx + 1, 1);
+const prev = () => list.length && show(idx - 1, -1);
+$('next').onclick = () => { next(); resetAuto(); };
+$('prev').onclick = () => { prev(); resetAuto(); };
+$('menuBtn').onclick = () => $('side').classList.toggle('open');
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); next(); resetAuto(); }
+  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); prev(); resetAuto(); }
+});
+
+let timer = null;
+const auto = $('auto');
+function setAuto(on) { auto.classList.toggle('on', on); auto.setAttribute('aria-checked', on); clearInterval(timer); if (on) timer = setInterval(() => { if (!dragging) next(); }, 4200); }
+function resetAuto() { if (auto.classList.contains('on')) setAuto(true); }
+auto.onclick = () => setAuto(!auto.classList.contains('on'));
+auto.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); auto.click(); } };
+
+// ══════════ CUSTOM LABEL (the user's image is wrapped around the can) ══════════
+function useLabelFile(file) {
+  if (!file || !file.type.startsWith('image/') || !list.length) return;
+  const f = list[idx];
+  const img = new Image();
+  img.onload = () => {
+    // fit the image to the label layout (cover) and compress it so it fits in localStorage
+    const cv = document.createElement('canvas'); cv.width = 1600; cv.height = Math.round(1600 * LH / LW);
+    const c = cv.getContext('2d');
+    const s = Math.max(cv.width / img.width, cv.height / img.height);
+    c.drawImage(img, (cv.width - img.width*s)/2, (cv.height - img.height*s)/2, img.width*s, img.height*s);
+    const url = cv.toDataURL('image/jpeg', .85);
+    store.set(LS(f), url); // if storage is full or blocked, the label is shown but not saved
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const old = texCache.get(f.id); if (old) old.dispose();
+    texCache.set(f.id, t); applyFlavor(f); $('resetBtn').hidden = false;
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+}
+$('upBtn').onclick = () => $('upFile').click();
+$('upFile').onchange = e => { useLabelFile(e.target.files[0]); e.target.value = ''; };
+$('resetBtn').onclick = () => {
+  const f = list[idx]; store.del(LS(f));
+  const old = texCache.get(f.id); if (old) old.dispose(); texCache.delete(f.id);
+  applyFlavor(f); $('resetBtn').hidden = true;
+};
+const stage = $('stage');
+stage.addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('over'); });
+stage.addEventListener('dragleave', e => { if (e.target === stage || !stage.contains(e.relatedTarget)) stage.classList.remove('over'); });
+stage.addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('over'); useLabelFile(e.dataTransfer.files[0]); });
+
+// ══════════ CURSOR ══════════
+const cur = $('cur'), dot = $('curDot'), curTxt = $('curTxt');
+let mx = innerWidth/2, my = innerHeight/2, cx = mx, cy = my, overStage = false;
+function setCur(state) {
+  cur.classList.remove('hover', 'rotate', 'drag');
+  if (state) cur.classList.add(state);
+  curTxt.textContent = state === 'drag' ? '⟲ ⟳' : 'SPIN';
+}
+addEventListener('pointermove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.transform = `translate(${mx}px, ${my}px)`;
+  if (dragging) return;
+  const t = e.target;
+  overStage = t === canvas;
+  setCur(overStage ? 'rotate' : t.closest('button, input, [role=switch], .item') ? 'hover' : '');
+});
+document.addEventListener('pointerleave', () => { cur.classList.add('hidden'); dot.classList.add('hidden'); });
+document.addEventListener('pointerenter', () => { cur.classList.remove('hidden'); dot.classList.remove('hidden'); });
+(function loop() {
+  cx += (mx - cx) * .2; cy += (my - cy) * .2;
+  cur.style.transform = `translate(${cx}px, ${cy}px)`;
+  requestAnimationFrame(loop);
+})();
+
+// start once fonts are loaded (otherwise labels would be drawn in a system font)
+await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]);
+await Promise.all(['150px Anton', '800 44px Manrope', '500 22px Manrope'].map(f => document.fonts.load(f).catch(() => {})));
+// official logo, if it is in brand/
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+if (OFFICIAL) LOGO = await loadImg('brand/logo.svg') || await loadImg('brand/logo.png');
+if (LOGO) { const h = document.querySelector('.brand h2'); h.innerHTML = ''; const im = LOGO.cloneNode(); im.style.cssText = 'height:44px;width:auto;display:block'; h.appendChild(im); h.insertAdjacentHTML('beforeend', '<em style="display:block;margin-top:8px">flavor explorer</em>'); }
+resize();
+apply(true);
+$('loading').remove();
+</script>
+</body>
+</html>
