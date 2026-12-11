@@ -223,9 +223,6 @@ body::after { opacity: .07; }
 .stage { background: radial-gradient(90% 65% at 50% -5%, #232326 0%, #101012 42%, #060606 100%); }
 .stage::before { z-index: 1; height: 30%; }
 #gl { z-index: 1; }
-.beam { position: absolute; left: 50%; top: -8%; width: 78%; height: 100%; transform: translateX(-50%); pointer-events: none; z-index: 0;
-  background: linear-gradient(180deg, rgba(255,255,255,.17), color-mix(in srgb, var(--c2) 14%, rgba(255,255,255,.04)) 55%, transparent 88%);
-  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); filter: blur(30px); }
 .floor { position: absolute; left: 0; right: 0; bottom: 0; top: var(--floor, 82%); z-index: 2; pointer-events: none;
   background: linear-gradient(180deg, rgba(6,6,6,.45) 0%, rgba(6,6,6,.86) 32%, #060606 72%); }
 .floor::before { content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); }
@@ -297,7 +294,6 @@ h1 { margin: 18px 0 14px; }
   background: radial-gradient(circle, var(--c2), color-mix(in srgb, var(--c3) 70%, transparent) 60%, transparent 72%); opacity: 0; }
 .wipe.go { animation: wipe 1.2s cubic-bezier(.2,.7,.2,1); }
 @keyframes wipe { 0% { transform: scale(.2); opacity: .7; } 100% { transform: scale(120); opacity: 0; } }
-.beam { opacity: .7; }
 
 /* ══════════ buttons with character ══════════ */
 .btn, .dbtn, .go, .go2, .f, .opt, .item, .chip, .res-item { position: relative; overflow: hidden; isolation: isolate; }
@@ -367,7 +363,6 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
     <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wipe" id="wipe" aria-hidden="true"></div>
-    <div class="beam" aria-hidden="true"></div>
     <canvas id="gl"></canvas>
     <div class="floor" aria-hidden="true"></div>
     <div class="loading" id="loading">Loading 3D…</div>
@@ -398,7 +393,7 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 12</span></p>
+    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 13</span></p>
   </aside>
 </div>
 
