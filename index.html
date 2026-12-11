@@ -7,6 +7,12 @@
 <meta property="og:title" content="Flavor Explorer — a concept for monsterenergy.com">
 <meta property="og:description" content="126 Monster flavors in one place. Spin each can in 3D, filter by line and region. Unofficial concept demo.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://from-v01d.github.io/monster-flavor-explorer/">
+<meta property="og:image" content="https://from-v01d.github.io/monster-flavor-explorer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://from-v01d.github.io/monster-flavor-explorer/og.png">
 <meta name="theme-color" content="#08080a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='3' width='14' height='26' rx='3' fill='%23141614'/%3E%3Crect x='10' y='3' width='12' height='3' rx='1' fill='%23c9ced3'/%3E%3Cpath d='M17 9l-5 8h4l-2 7 6-9h-4l3-6z' fill='%237bd400'/%3E%3C/svg%3E">
 <title>Monster flavor explorer — concept demo</title>
@@ -137,6 +143,45 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
 .x { float: right; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: #fff; font-size: 18px; }
 .about-btn { margin-top: 12px; height: 34px; padding: 0 12px; font-size: 12px; border-radius: 9px; }
 .nav2 { display: none; }
+.tools { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 5; }
+.tools .btn { height: 38px; font-size: 12px; padding: 0 12px; background: rgba(0,0,0,.35); backdrop-filter: blur(8px); }
+.side-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.side-actions .btn { height: 34px; padding: 0 11px; font-size: 12px; border-radius: 9px; }
+.side-actions .btn.hot { background: var(--c2); color: #0b0b0b; border-color: transparent; }
+.intro-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.go2 { height: 54px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: #fff; font: 800 15px Manrope; }
+.go2:hover { background: rgba(255,255,255,.12); }
+.panel.wide { width: min(940px, 100%); }
+.q { margin: 18px 0 8px; font: 800 14px Manrope; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { height: 42px; padding: 0 14px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: #fff; font: 700 13.5px Manrope; }
+.opt.on { background: var(--c2); color: #0b0b0b; border-color: transparent; }
+.res { display: grid; gap: 8px; margin-top: 20px; }
+.res-item { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: #fff; text-align: left; }
+.res-item:hover { background: rgba(255,255,255,.08); }
+.res-item b { display: block; font: 800 14.5px Manrope; }
+.res-item small { color: rgba(255,255,255,.6); font-size: 12.5px; }
+.res-item em { font-style: normal; font: 800 12px Manrope; color: var(--c2); }
+.mini { width: 16px; height: 30px; border-radius: 3px 3px 4px 4px; justify-self: center; box-shadow: inset 0 3px 0 rgba(210,215,220,.85), inset -3px 0 4px rgba(0,0,0,.35), inset 3px 0 3px rgba(255,255,255,.25); }
+.tl { display: grid; gap: 4px; margin-top: 18px; }
+.tl-row { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.tl-row > b { font: 900 18px Unbounded; color: rgba(255,255,255,.85); padding-top: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 11px 0 7px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: #fff; font: 600 12.5px Manrope; }
+.chip:hover { background: rgba(255,255,255,.09); }
+.chip .mini { width: 10px; height: 20px; }
+.chip.off { color: rgba(255,255,255,.55); }
+.pick-list { display: grid; gap: 4px; margin-top: 12px; max-height: 52vh; overflow-y: auto; }
+.cmp { margin-top: 18px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: rgba(255,255,255,.03); }
+.cmp table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cmp th, .cmp td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp th { color: rgba(255,255,255,.5); font-weight: 600; width: 74px; }
+.cmp td { font-weight: 700; }
+.cmp .hd td { font: 800 13px Manrope; color: #fff; }
+.cmp-tags { position: absolute; left: 0; right: 0; bottom: 64px; display: none; justify-content: space-around; pointer-events: none; font: 800 12px Manrope; letter-spacing: .04em; }
+.cmp-tags span { background: rgba(0,0,0,.5); padding: 6px 10px; border-radius: 8px; backdrop-filter: blur(6px); max-width: 45%; text-align: center; }
+.stage.comparing .cmp-tags { display: flex; }
+.src { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 8px; }
 @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } .stat { display: flex; align-items: baseline; gap: 10px; } .stat b { font-size: 22px; } }
 .menu-btn { display: none; }
 @media (max-width: 980px) {
@@ -144,7 +189,7 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
   .app { grid-template-columns: 1fr; grid-template-rows: 62vh auto; height: auto; }
   .side { position: fixed; inset: 0 30% 0 0; transform: translateX(-102%); transition: transform .35s; z-index: 20; }
   .side.open { transform: none; }
-  .menu-btn { display: block; position: absolute; top: 14px; right: 14px; z-index: 5; }
+  .menu-btn { display: block; }
   .card { border-left: 0; }
   h1 { font-size: 28px; }
   .nav2 { display: flex; position: absolute; left: 14px; right: 14px; top: 50%; justify-content: space-between; pointer-events: none; z-index: 4; }
@@ -165,7 +210,11 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
     <div class="brand">
       <h2>Flavor<br><em>explorer</em></h2>
       <p>Unofficial concept demo for Monster Energy. Not affiliated with Monster Beverage Corp.</p>
-      <button class="btn about-btn" id="aboutBtn">About this concept</button>
+      <div class="side-actions">
+        <button class="btn hot" id="quizBtn">Find my flavor</button>
+        <button class="btn" id="tlBtn">Timeline</button>
+        <button class="btn" id="aboutBtn">About</button>
+      </div>
     </div>
     <input class="search" id="search" type="search" placeholder="Find a flavor…" autocomplete="off">
     <div class="filters" id="filters"></div>
@@ -178,7 +227,8 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
     <div class="loading" id="loading">Loading 3D…</div>
     <div class="hint" id="hint">Click and drag to spin the can</div>
     <div class="drop">Drop it — the label will wrap around the can</div>
-    <button class="btn menu-btn" id="menuBtn">All flavors</button>
+    <div class="tools"><button class="btn" id="soundBtn" aria-pressed="true">Sound on</button><button class="btn menu-btn" id="menuBtn">All flavors</button></div>
+    <div class="cmp-tags"><span id="tagA"></span><span id="tagB"></span></div>
     <div class="nav2"><button class="btn" id="prev2" aria-label="Previous flavor">←</button><button class="btn" id="next2" aria-label="Next flavor">→</button></div>
   </section>
 
@@ -189,17 +239,19 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
     <p class="desc swap" id="desc"></p>
     <dl class="specs swap" id="specs"></dl>
     <div class="colors swap" id="colors"></div>
+    <div class="cmp" id="cmp" hidden></div>
     <div class="ctrl">
       <button class="btn sq" id="prev" aria-label="Previous">↑</button>
       <button class="btn sq" id="next" aria-label="Next">↓</button>
       <div class="auto" id="auto" role="switch" aria-checked="false" tabindex="0"><span style="font:700 12px Manrope">Auto</span><i></i></div>
     </div>
     <div class="ctrl" style="padding-top:10px">
+      <button class="btn" id="cmpBtn">Compare</button>
       <button class="btn" id="upBtn" style="flex:1">Try your own label art…</button>
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Placeholder can art: the official Monster logo and label designs are trademarks and are not used in this concept. With official label files, each can shows its real design automatically. Try it now: drop any image onto the can. Flavor data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia. <span style="opacity:.6">Version 4</span></p>
+    <p class="note">Placeholder can art: the official Monster logo and label designs are trademarks and are not used in this concept. With official label files, each can shows its real design automatically. Try it now: drop any image onto the can. Flavor data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia. <span style="opacity:.6">Version 5</span></p>
   </aside>
 </div>
 
@@ -213,7 +265,7 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
       <div class="stat"><b>15</b><span>product lines</span></div>
       <div class="stat"><b>13</b><span>country sites checked</span></div>
     </div>
-    <button class="go" id="introGo">Start exploring</button>
+    <div class="intro-actions"><button class="go" id="introGo">Start exploring</button><button class="go2" id="introQuiz">Find my flavor</button></div>
     <p class="fine">Unofficial concept · placeholder can art until official brand assets are provided</p>
   </div>
 </div>
@@ -238,16 +290,55 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
   </div>
 </div>
 
+<div class="veil gone" id="quiz" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+  <div class="panel">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <span class="kick">Three quick questions</span>
+    <h2 id="quizTitle" style="font-size:34px">Find my <em>flavor</em></h2>
+    <div class="q">Sugar?</div>
+    <div class="opts" data-q="sugar"><button class="opt" data-v="full">Full flavor</button><button class="opt" data-v="zero">Zero sugar</button><button class="opt on" data-v="any">Either</button></div>
+    <div class="q">What kind of drink?</div>
+    <div class="opts" data-q="style"><button class="opt on" data-v="energy">Classic energy</button><button class="opt" data-v="juice">Fruity and juicy</button><button class="opt" data-v="coffee">Coffee</button><button class="opt" data-v="tea">Tea and lemonade</button></div>
+    <div class="q">Favorite taste?</div>
+    <div class="opts" data-q="taste"><button class="opt" data-v="citrus">Citrus</button><button class="opt" data-v="berry">Berry and grape</button><button class="opt" data-v="tropical">Tropical</button><button class="opt" data-v="creamy">Sweet and creamy</button><button class="opt on" data-v="surprise">Surprise me</button></div>
+    <div class="res" id="quizRes"></div>
+    <p class="fine">Only flavors currently listed on official sites are suggested.</p>
+  </div>
+</div>
+
+<div class="veil gone" id="timeline" role="dialog" aria-modal="true" aria-labelledby="tlTitle">
+  <div class="panel wide">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <span class="kick">2002 – 2026</span>
+    <h2 id="tlTitle" style="font-size:34px">The <em>timeline</em></h2>
+    <p>Every flavor in the catalog by release year. Faded names are discontinued or no longer listed. Click a flavor to open it.</p>
+    <div class="tl" id="tlBody"></div>
+  </div>
+</div>
+
+<div class="veil gone" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <div class="panel">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <span class="kick">Side by side</span>
+    <h2 id="pickTitle" style="font-size:34px">Compare <em>with…</em></h2>
+    <input class="search" id="pickSearch" type="search" placeholder="Find a flavor…" autocomplete="off" style="margin:8px 0 0;width:100%">
+    <div class="pick-list" id="pickList"></div>
+  </div>
+</div>
+
 <div class="cur" id="cur"><span id="curTxt">SPIN</span></div>
 <div class="cur-dot" id="curDot"></div>
 
 <script src="flavors.js"></script>
+<script src="nutrition.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const slugify = n => n.toLowerCase().replace(/[«»"'’]/g, '').replace(/á/g, 'a').replace(/è|é|ê/g, 'e').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const ALL = window.FLAVORS.map((f, i) => ({ ...f, id: i, slug: slugify(f.n) }));
+const NUT = window.NUTRITION || {};
+const ALL = window.FLAVORS.map((f, i) => ({ ...f, id: i, slug: slugify(f.n), nut: NUT[f.n] || null }));
+const OG = location.search.includes('og=1'); // renders the link-preview image (used once to make og.png)
 const OFFICIAL = window.OFFICIAL_ASSETS !== false; // look for official files in the labels/ and brand/ folders
 let LOGO = null;                                   // brand/logo.svg or brand/logo.png, if present
 const $ = id => document.getElementById(id);
@@ -356,10 +447,10 @@ function drawLabel(f) {
     x.fillStyle = ink; x.textAlign = 'left';
     x.font = '800 30px Manrope'; x.fillText('ENERGY DRINK', -222, LH*.1 + 56);
     x.font = '500 22px Manrope'; x.globalAlpha = .85;
-    const zero = /Ultra|Zero|Absolutely|Super Dry|Mule/.test(f.n + f.l);
-    const rows = ['Nutrition per 100 ml', `Energy ............. ${zero ? '2' : '47'} kcal`, `Carbohydrates ...... ${zero ? '0.9' : '11'} g`,
-      `  of which sugars .. ${zero ? '0' : '11'} g`, 'Caffeine ........... 32 mg', 'Taurine ............ 400 mg', 'Vitamins B2, B3, B6, B12',
-      `Flavor: ${f.t.toLowerCase()}`, 'Not recommended for children,', 'pregnant or nursing women.'];
+    const n = f.nut;
+    const rows = n ? [`Per ${n.oz} fl oz can (US)`, `Caffeine ........... ${n.caf} mg`, `Calories ........... ${n.cal}`, ' ',
+      `Flavor: ${f.t.toLowerCase()}`, 'Source: monsterenergy.com', ' ', 'Not recommended for children,', 'pregnant or nursing women.']
+      : [`Flavor: ${f.t.toLowerCase()}`, 'Contains caffeine.', ' ', 'Nutrition values vary', 'by country and can size.', ' ', 'Not recommended for children,', 'pregnant or nursing women.'];
     rows.forEach((r, i) => x.fillText(r, -222, LH*.1 + 108 + i*38));
     x.globalAlpha = 1;
     // barcode
@@ -367,7 +458,7 @@ function drawLabel(f) {
     x.fillStyle = '#111111'; let bx = -155;
     while (bx < 150) { const w = 2 + Math.floor(R()*7); x.fillRect(bx, LH*.67 + 14, w, 118); bx += w + 2 + Math.floor(R()*6); }
     x.font = '600 20px Manrope'; x.textAlign = 'center'; x.fillText('5 060337 ' + String(500000 + f.id*37).slice(0,6), 0, LH*.67 + 158);
-    x.fillStyle = ink; x.font = '120px Anton'; x.fillText(f.l === 'Java' || f.l === 'Muscle' ? '443 ML' : '500 ML', 0, LH*.95);
+    x.fillStyle = ink; x.font = '120px Anton'; x.fillText(f.nut ? `${f.nut.oz} FL OZ` : f.l === 'Java' || f.l === 'Muscle' ? '443 ML' : '500 ML', 0, LH*.95);
     x.restore();
   };
   back(0); back(LW);
@@ -381,7 +472,7 @@ function drawLabel(f) {
 
 // ══════════ 3D SCENE ══════════
 const canvas = $('gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: OG });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -390,7 +481,8 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 const env = new RoomEnvironment();
 scene.environment = pmrem.fromScene(env, 0.04).texture;
 env.dispose();
-const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(28, 1, 1, 60);
+const prepTex = t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
 camera.position.set(0, 0.25, 15);
 const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 6, 6); scene.add(key);
 const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(-6, 2, -4); scene.add(rim);
@@ -443,6 +535,38 @@ sg.addColorStop(0,'rgba(0,0,0,.6)'); sg.addColorStop(1,'rgba(0,0,0,0)'); sx.fill
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
 shadow.rotation.x = -Math.PI/2; shadow.position.y = bot - .9; scene.add(shadow);
 
+// condensation: a clear sleeve with droplets, a little outside the label
+function dropletCanvas() {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 768;
+  const x = cv.getContext('2d'), R = rng(4242);
+  for (let i = 0; i < 520; i++) {
+    const r = 1.5 + Math.pow(R(), 2.2) * 9, px = R() * 1024, py = R() * 768;
+    const g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, 'rgba(255,255,255,.04)'); g.addColorStop(.75, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,.42)');
+    x.fillStyle = g; x.beginPath(); x.ellipse(px, py, r * .85, r, 0, 0, 7); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(px - r * .3, py - r * .35, Math.max(.6, r * .22), 0, 7); x.fill();
+  }
+  for (let i = 0; i < 14; i++) {           // a few drops running down
+    const px = R() * 1024, py = R() * 500, len = 80 + R() * 220, w = 2 + R() * 3;
+    const g = x.createLinearGradient(0, py, 0, py + len); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.3)');
+    x.fillStyle = g; x.fillRect(px - w / 2, py, w, len);
+    x.fillStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.arc(px, py + len, w * 1.4, 0, 7); x.fill();
+  }
+  return cv;
+}
+const dropTex = prepTex(new THREE.CanvasTexture(dropletCanvas()));
+dropTex.wrapS = THREE.RepeatWrapping; dropTex.repeat.set(2, 1);
+const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(1.012, 1.012, H * .94, 128, 1, true, Math.PI, Math.PI * 2),
+  new THREE.MeshStandardMaterial({ map: dropTex, transparent: true, depthWrite: false, roughness: .08, metalness: 0 }));
+sleeve.position.y = -H * .02; sleeve.renderOrder = 2; can.add(sleeve);
+
+// a second can for compare mode, with its own materials
+const labelMat2 = labelMat.clone(), neckMat2 = neckMat.clone(), tabMat2 = tabMat.clone();
+const can2 = can.clone(true);
+can2.traverse(o => { if (o.isMesh) { if (o.material === labelMat) o.material = labelMat2; else if (o.material === neckMat) o.material = neckMat2; else if (o.material === tabMat) o.material = tabMat2; } });
+can2.visible = false; scene.add(can2);
+const shadow2 = shadow.clone(); shadow2.visible = false; scene.add(shadow2);
+
 const texCache = new Map();
 const loader = new THREE.TextureLoader();
 const LS = f => 'monster-label:' + f.n;
@@ -468,17 +592,19 @@ function labelTexture(f) {
   texCache.set(f.id, prep(t));
   return t;
 }
-function applyFlavor(f) {
-  labelMat.map = labelTexture(f); labelMat.needsUpdate = true;
-  neckMat.color.set(f.a);
-  tabMat.color.set(f.l === 'Ultra' || f.l === 'Original' ? '#c9ced3' : mix(f.a, '#c9ced3', .5));
+function paint(f, lm, nm, tm) {
+  lm.map = labelTexture(f); lm.needsUpdate = true;
+  nm.color.set(f.a);
+  tm.color.set(f.l === 'Ultra' || f.l === 'Original' ? '#c9ced3' : mix(f.a, '#c9ced3', .5));
 }
+function applyFlavor(f) { paint(f, labelMat, neckMat, tabMat); }
+let cmpF = null; // the flavor shown next to the current one in compare mode
 
 function resize() {
   const r = $('stage').getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / r.height;
-  camera.position.z = camera.aspect < .8 ? 19 : 15;  camera.updateProjectionMatrix();
+  camera.position.z = (camera.aspect < .8 ? 19 : 15) * (cmpF ? (camera.aspect < .8 ? 1.45 : 1.3) : 1);  camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe($('stage'));
 
@@ -526,6 +652,13 @@ renderer.setAnimationLoop(now => {
   can.scale.setScalar(sc);
   can.position.y = Math.sin(now * .0011) * .1 + .25;
   shadow.material.opacity = .8 - Math.sin(now * .0011) * .15;
+  const gap = cmpF ? 1.55 : 0;
+  can.position.x += (-gap - can.position.x) * (1 - Math.pow(.88, k)); shadow.position.x = can.position.x;
+  if (cmpF) {
+    can2.rotation.set(rotX, rotY, 0, 'XYZ');
+    can2.position.set(-can.position.x, Math.sin(now * .0011 + 1.3) * .1 + .25, 0);
+    shadow2.position.x = can2.position.x;
+  }
   renderer.render(scene, camera);
 });
 
@@ -572,8 +705,9 @@ function show(i, dir, instant) {
   const f = list[idx];
   document.documentElement.style.setProperty('--c1', f.c);
   document.documentElement.style.setProperty('--c2', f.a);
-  if (instant) applyFlavor(f); else swapTo(f, dir);
+  if (instant) applyFlavor(f); else { swapTo(f, dir); pssht(); }
   $('resetBtn').hidden = !store.get(LS(f));
+  if (!OG && location.hash !== '#' + f.slug) history.replaceState(null, '', '#' + f.slug);
   $('idx').innerHTML = `<b>${String(idx+1).padStart(3,'0')}</b> / ${String(list.length).padStart(3,'0')}`;
   [...$('list').querySelectorAll('.item')].forEach(b => b.classList.toggle('on', +b.dataset.i === idx));
   const on = $('list').querySelector('.item.on'); if (on) on.scrollIntoView({ block: 'nearest', behavior: instant ? 'auto' : 'smooth' });
@@ -587,8 +721,13 @@ function show(i, dir, instant) {
     $('badges').innerHTML = `<span class="bd">${f.t}</span>` + (f.lim ? '<span class="bd lim">★ Limited</span>' : '') +
       (f.s ? '<span class="bd">On sale</span>' : '<span class="bd off">Discontinued / not listed</span>') + (f.q ? '<span class="bd q" title="Year or details not confirmed by sources">≈ approximate data</span>' : '');
     $('desc').textContent = f.d;
-    $('specs').innerHTML = [['Line', f.l], ['Released', f.y], ['Where', f.r], ['Volume', f.l==='Java'||f.l==='Muscle' ? '443 ml' : f.l==='Super Fuel' ? '550 ml' : '355–500 ml']]
-      .map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    const n = f.nut;
+    $('specs').innerHTML = [['Line', f.l], ['Released', f.y], ['Where', f.r],
+      n ? ['Caffeine', `${n.caf} mg per ${n.oz} fl oz can`] : null, n ? ['Calories', `${n.cal} per can`] : null,
+      ['Volume', n ? `${n.oz} fl oz (US)` : f.l==='Java'||f.l==='Muscle' ? '443 ml' : f.l==='Super Fuel' ? '550 ml' : '355–500 ml']]
+      .filter(Boolean).map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') +
+      (n ? '<div class="src" style="display:block;border:0;padding:6px 0 0">Caffeine and calories: official US product page, December 2026.</div>' : '');
+    renderCmp();
     $('colors').innerHTML = `<span style="background:${f.c}"></span><span style="background:${f.a}"></span> can colors`;
     card.classList.remove('out');
   }, instant ? 0 : 200);
@@ -602,19 +741,132 @@ $('menuBtn').onclick = () => $('side').classList.toggle('open');
 $('prev2').onclick = () => { prev(); resetAuto(); };
 $('next2').onclick = () => { next(); resetAuto(); };
 const closeIntro = () => $('intro').classList.add('gone');
+
+// ── dialogs ──
+const VEILS = ['intro', 'about', 'quiz', 'timeline', 'pick'];
+const anyOpen = () => VEILS.some(id => !$(id).classList.contains('gone'));
+const openV = id => { VEILS.forEach(v => $(v).classList.add('gone')); $(id).classList.remove('gone'); };
+const closeV = id => $(id).classList.add('gone');
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeV(b.closest('.veil').id));
+['quiz', 'timeline', 'pick'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeV(id); }));
+const swatch = f => `<i class="mini" style="background:linear-gradient(90deg, ${mix(f.c,'#000000',.35)}, ${f.c} 45%, ${f.a} 50%, ${f.c} 55%, ${mix(f.c,'#000000',.45)})"></i>`;
+const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+// open any flavor, resetting filters if it is hidden by them
+function focusFlavor(f, instant) {
+  let i = list.findIndex(x => x.id === f.id);
+  if (i < 0) {
+    filter = 'all'; query = ''; $('search').value = '';
+    [...$('filters').children].forEach(x => x.classList.toggle('on', x.dataset.k === 'all'));
+    apply(); i = list.findIndex(x => x.id === f.id);
+  }
+  if (i < 0) return;
+  if (instant) show(i, 1, true); else if (i !== idx) show(i, i > idx ? 1 : -1);
+}
+addEventListener('hashchange', () => { const f = ALL.find(x => '#' + x.slug === location.hash); if (f && list[idx] && f.id !== list[idx].id) focusFlavor(f); });
+
+// ── find my flavor ──
+const quizAns = { sugar: 'any', style: 'energy', taste: 'surprise' };
+const STYLE = { energy: ['Original', 'Ultra', 'Nitro', 'Reserve', 'Collabs'], juice: ['Juice'], coffee: ['Java'], tea: ['Rehab'] };
+const TASTE = { citrus: /citrus|lemon|lime|orange|grapefruit|yuzu/i, berry: /berr|raspberr|cherry|grape|strawberr|currant|razz/i,
+  tropical: /mango|pineapple|guava|passion|papaya|tropical|kiwi|melon|peach|nectarine|coconut|hawaiian/i, creamy: /vanilla|cream|caramel|chocolate|latte|mocha|toffee|dreamsicle/i };
+const isZero = f => /Ultra|Zero|Super Dry|Mule/.test(f.n + ' ' + f.l);
+function runQuiz() {
+  const R = rng(Date.now() % 100000);
+  const scored = ALL.filter(f => f.s).map(f => {
+    let sc = R() * .5;
+    if (STYLE[quizAns.style].includes(f.l)) sc += 4;
+    if (quizAns.sugar === 'zero' && isZero(f)) sc += 2.5;
+    if (quizAns.sugar === 'full' && !isZero(f)) sc += 2.5;
+    if (quizAns.taste !== 'surprise' && TASTE[quizAns.taste].test(f.t + ' ' + f.d + ' ' + f.n)) sc += 3;
+    if (quizAns.taste === 'surprise') sc += R() * 3;
+    return { f, sc };
+  }).sort((a, b) => b.sc - a.sc).slice(0, 3);
+  $('quizRes').innerHTML = scored.map(({ f }, i) => `<button class="res-item" data-id="${f.id}">${swatch(f)}<span><b>${esc(f.n)}</b><small>${esc(f.l)} · ${esc(f.t)}</small></span><em>${i ? 'Also try' : 'Best match'}</em></button>`).join('');
+}
+document.querySelectorAll('#quiz .opts').forEach(g => g.onclick = e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  [...g.children].forEach(x => x.classList.toggle('on', x === b)); quizAns[g.dataset.q] = b.dataset.v; runQuiz();
+});
+$('quizRes').onclick = e => { const b = e.target.closest('.res-item'); if (b) { closeV('quiz'); $('side').classList.remove('open'); focusFlavor(ALL[+b.dataset.id]); } };
+const openQuiz = () => { runQuiz(); openV('quiz'); };
+$('quizBtn').onclick = openQuiz;
+$('introQuiz').onclick = openQuiz;
+
+// ── timeline ──
+$('tlBtn').onclick = () => {
+  const years = [...new Set(ALL.map(f => f.y))].sort((a, b) => b - a);
+  $('tlBody').innerHTML = years.map(y => `<div class="tl-row"><b>${y}</b><div class="chips">${ALL.filter(f => f.y === y)
+    .map(f => `<button class="chip${f.s ? '' : ' off'}" data-id="${f.id}">${swatch(f)}${f.lim ? '★ ' : ''}${esc(f.n)}</button>`).join('')}</div></div>`).join('');
+  openV('timeline');
+};
+$('tlBody').onclick = e => { const b = e.target.closest('.chip'); if (b) { closeV('timeline'); $('side').classList.remove('open'); focusFlavor(ALL[+b.dataset.id]); } };
+
+// ── compare ──
+function renderPick() {
+  const q = $('pickSearch').value.trim().toLowerCase(), cur = list[idx];
+  $('pickList').innerHTML = ALL.filter(f => f.id !== (cur && cur.id) && (!q || (f.n + ' ' + f.l + ' ' + f.t).toLowerCase().includes(q))).slice(0, 60)
+    .map(f => `<button class="res-item" data-id="${f.id}">${swatch(f)}<span><b>${esc(f.n)}</b><small>${esc(f.l)} · ${f.y}</small></span><em></em></button>`).join('') || '<p>Nothing found.</p>';
+}
+$('pickSearch').oninput = renderPick;
+$('pickList').onclick = e => { const b = e.target.closest('.res-item'); if (b) { closeV('pick'); startCompare(ALL[+b.dataset.id]); } };
+$('cmpBtn').onclick = () => { if (cmpF) return stopCompare(); $('pickSearch').value = ''; renderPick(); openV('pick'); setTimeout(() => $('pickSearch').focus(), 50); };
+function startCompare(f) {
+  cmpF = f; paint(f, labelMat2, neckMat2, tabMat2); can2.visible = shadow2.visible = true;
+  $('stage').classList.add('comparing'); $('cmpBtn').textContent = 'Exit compare'; resize(); renderCmp(); pssht();
+}
+function stopCompare() {
+  cmpF = null; can2.visible = shadow2.visible = false;
+  $('stage').classList.remove('comparing'); $('cmpBtn').textContent = 'Compare'; resize(); renderCmp();
+}
+function renderCmp() {
+  const box = $('cmp'), a = list[idx];
+  if (!cmpF || !a) { box.hidden = true; return; }
+  $('tagA').textContent = a.n; $('tagB').textContent = cmpF.n;
+  const val = (f, k) => ({ line: f.l, year: f.y, where: f.r, caf: f.nut ? f.nut.caf + ' mg' : '—', cal: f.nut ? f.nut.cal : '—', status: f.s ? 'On sale' : 'Discontinued' }[k]);
+  const rows = [['Line', 'line'], ['Released', 'year'], ['Where', 'where'], ['Caffeine', 'caf'], ['Calories', 'cal'], ['Status', 'status']];
+  box.innerHTML = `<table><tr class="hd"><th></th><td>${esc(a.n)}</td><td>${esc(cmpF.n)}</td></tr>${rows.map(([l, k]) => `<tr><th>${l}</th><td>${esc(val(a, k))}</td><td>${esc(val(cmpF, k))}</td></tr>`).join('')}</table>
+    <p class="src">Caffeine and calories per US can where the official US page lists them.</p>`;
+  box.hidden = false;
+}
+
+// ── sound: a short synthesized "can opening" hiss ──
+let actx = null, heard = false, soundOn = store.get('monster-sound') !== 'off';
+const setSound = on => { soundOn = on; store.set('monster-sound', on ? 'on' : 'off'); $('soundBtn').textContent = on ? 'Sound on' : 'Sound off'; $('soundBtn').setAttribute('aria-pressed', on); };
+setSound(soundOn);
+$('soundBtn').onclick = () => { setSound(!soundOn); if (soundOn) { heard = true; pssht(); } };
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { heard = true; }, { once: true, capture: true }));
+function pssht() {
+  if (!soundOn || !heard || OG) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime, len = .45;
+    const buf = actx.createBuffer(1, actx.sampleRate * len, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = actx.createBufferSource(); src.buffer = buf;
+    const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .9;
+    bp.frequency.setValueAtTime(5200, t); bp.frequency.exponentialRampToValueAtTime(1400, t + .38);
+    const g = actx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    src.connect(bp).connect(g).connect(actx.destination); src.start(t); src.stop(t + len);
+    const o = actx.createOscillator(), og = actx.createGain(); o.type = 'triangle';
+    o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(500, t + .04);
+    og.gain.setValueAtTime(.12, t); og.gain.exponentialRampToValueAtTime(.001, t + .06);
+    o.connect(og).connect(actx.destination); o.start(t); o.stop(t + .07);
+  } catch (e) { /* audio not available */ }
+}
 $('introGo').onclick = closeIntro;
 $('intro').onclick = e => { if (e.target === $('intro')) closeIntro(); };
-$('aboutBtn').onclick = () => $('about').classList.remove('gone');
+$('aboutBtn').onclick = () => openV('about');
 $('aboutClose').onclick = () => $('about').classList.add('gone');
 $('about').onclick = e => { if (e.target === $('about')) $('about').classList.add('gone'); };
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeIntro(); $('about').classList.add('gone'); }
+  if (e.key === 'Escape') VEILS.forEach(closeV);
   if (e.key === 'Enter' && !$('intro').classList.contains('gone')) { e.preventDefault(); closeIntro(); }
 });
 if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag to spin the can';
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
-  if (!$('intro').classList.contains('gone') || !$('about').classList.contains('gone')) return;
+  if (anyOpen()) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); next(); resetAuto(); }
   if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); prev(); resetAuto(); }
 });
@@ -691,7 +943,29 @@ const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () =
 if (OFFICIAL) LOGO = await loadImg('brand/logo.svg') || await loadImg('brand/logo.png');
 if (LOGO) { const h = document.querySelector('.brand h2'); h.innerHTML = ''; const im = LOGO.cloneNode(); im.style.cssText = 'height:44px;width:auto;display:block'; h.appendChild(im); h.insertAdjacentHTML('beforeend', '<em style="display:block;margin-top:8px">flavor explorer</em>'); }
 resize();
+const linked = ALL.find(x => '#' + x.slug === location.hash); // read before the first show() rewrites the hash
 apply(true);
+if (linked) { focusFlavor(linked, true); closeIntro(); }
+if (OG) {
+  // compose the 1200x630 link-preview image and hand it to the local save helper
+  closeIntro(); rotY = -.35;
+  await new Promise(r => setTimeout(r, 2500));
+  const W = 1200, Hh = 630, o = document.createElement('canvas'); o.width = W; o.height = Hh; const x = o.getContext('2d');
+  const f = list[idx];
+  x.fillStyle = '#0a0a0c'; x.fillRect(0, 0, W, Hh);
+  const g = x.createRadialGradient(860, 300, 0, 860, 300, 420); g.addColorStop(0, f.a + '88'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
+  // render one frame right now: the animation loop may be paused in a background tab
+  swapT = 1; can.rotation.set(.12, -.35, 0); can.scale.setScalar(1); can.position.set(0, .25, 0); shadow.position.x = 0;
+  renderer.render(scene, camera);
+  const sw = canvas.width, sh2 = canvas.height, crop = Math.min(sw, sh2) * .9;
+  x.drawImage(canvas, (sw - crop) / 2, (sh2 - crop) / 2 - sh2 * .02, crop, crop, 860 - 300, 315 - 300, 600, 600);
+  x.fillStyle = 'rgba(255,255,255,.65)'; x.font = '700 22px Manrope'; x.fillText('A concept for monsterenergy.com', 72, 170);
+  x.fillStyle = '#fff'; x.font = '900 78px Unbounded'; x.fillText('Flavor', 68, 262); x.fillStyle = f.a; x.fillText('Explorer', 68, 350);
+  x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '600 26px Manrope';
+  x.fillText('126 flavors · 15 product lines', 72, 420); x.fillText('3D cans you can spin', 72, 458);
+  x.fillStyle = 'rgba(255,255,255,.45)'; x.font = '500 18px Manrope'; x.fillText('Unofficial concept · placeholder can art', 72, 560);
+  o.toBlob(b => fetch('http://localhost:8766/save?name=og.png', { method: 'POST', body: b }).then(() => { document.title = 'OG-SAVED'; }), 'image/png');
+}
 $('loading').remove();
 </script>
 </body>
