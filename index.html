@@ -23,12 +23,13 @@
 <style>
 @property --c1 { syntax: '<color>'; inherits: true; initial-value: #141614; }
 @property --c2 { syntax: '<color>'; inherits: true; initial-value: #7bd400; }
+@property --c3 { syntax: '<color>'; inherits: true; initial-value: #1f8f5a; }
 :root { --c1:#141614; --c2:#7bd400; --panel: rgba(6,6,7,.78); --line: rgba(255,255,255,.09); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
   font-family: Barlow, system-ui, sans-serif; color: #f4f4f5; background: #040404; overflow: hidden;
-  transition: --c1 1s ease, --c2 1s ease;
+  transition: --c1 1s ease, --c2 1s ease, --c3 1.4s ease;
 }
 @media (pointer: fine) { body, body * { cursor: none !important; } }
 
@@ -277,6 +278,66 @@ h1 { margin: 18px 0 14px; }
   .dock { bottom: 14px; }
   .cmp-tags { bottom: 76px; }
 }
+/* ══════════ living background ══════════ */
+.side, .card { background: linear-gradient(180deg, color-mix(in srgb, var(--c2) 10%, transparent), transparent 38%), var(--panel); }
+.aura { position: absolute; inset: -25%; z-index: 0; pointer-events: none; filter: blur(70px) saturate(1.5); opacity: .78; }
+.aura i { position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen; }
+.aura i:nth-child(1) { left: 6%; top: 8%; background: radial-gradient(circle, var(--c2), transparent 66%); animation: drift1 19s ease-in-out infinite alternate; }
+.aura i:nth-child(2) { right: 2%; top: 28%; background: radial-gradient(circle, var(--c3), transparent 66%); animation: drift2 23s ease-in-out infinite alternate; }
+.aura i:nth-child(3) { left: 28%; bottom: 0; width: 46%; background: radial-gradient(circle, color-mix(in srgb, var(--c2) 55%, var(--c3)), transparent 64%); animation: drift3 27s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(22%, 14%) scale(1.25); } }
+@keyframes drift2 { to { transform: translate(-26%, -12%) scale(.85); } }
+@keyframes drift3 { to { transform: translate(12%, -22%) scale(1.3); } }
+.waves { position: absolute; left: 50%; top: 46%; width: 0; height: 0; z-index: 0; pointer-events: none; }
+.waves i { position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--c2) 55%, transparent); opacity: 0; animation: wave 7.5s cubic-bezier(.2,.6,.3,1) infinite; }
+.waves i:nth-child(2) { animation-delay: 2.5s; } .waves i:nth-child(3) { animation-delay: 5s; }
+@keyframes wave { 0% { transform: scale(.25); opacity: .55; } 100% { transform: scale(2.2); opacity: 0; } }
+.wipe { position: absolute; left: 50%; top: 46%; width: 24px; height: 24px; margin: -12px; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle, var(--c2), color-mix(in srgb, var(--c3) 70%, transparent) 60%, transparent 72%); opacity: 0; }
+.wipe.go { animation: wipe 1.2s cubic-bezier(.2,.7,.2,1); }
+@keyframes wipe { 0% { transform: scale(.2); opacity: .7; } 100% { transform: scale(120); opacity: 0; } }
+.beam { opacity: .7; }
+
+/* ══════════ buttons with character ══════════ */
+.btn, .dbtn, .go, .go2, .f, .opt, .item, .chip, .res-item { position: relative; overflow: hidden; isolation: isolate; }
+.btn, .dbtn, .go, .go2 { transition: translate .25s cubic-bezier(.2,.8,.2,1), background .25s, border-color .25s, box-shadow .25s, filter .25s, color .25s; }
+/* secondary: the flavor colour rises from below */
+.btn::before, .go2::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--c2) 22%, transparent);
+  transform: scaleY(0); transform-origin: bottom; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.btn:hover::before, .go2:hover::before { transform: scaleY(1); }
+.btn:hover, .go2:hover { border-color: color-mix(in srgb, var(--c2) 70%, transparent); }
+/* primary: a light sweep and a breathing glow */
+.btn.hot::before, .go::before { content: ""; position: absolute; inset: -2px auto -2px -60%; width: 40%; z-index: 1; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transition: none; animation: sweep 3.6s ease-in-out infinite; }
+@keyframes sweep { 0%, 55% { left: -60%; } 85%, 100% { left: 130%; } }
+.go, .btn.hot { animation: breathe 3.6s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 10px 34px -6px var(--c2); } }
+.dbtn::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--c2); opacity: 0; transform: scale(.6); transition: .3s; }
+.dbtn:hover::after { opacity: 1; transform: scale(1); }
+.dbtn:hover { background: transparent; color: var(--c2); }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; z-index: 0; background: radial-gradient(circle, color-mix(in srgb, var(--c2) 45%, transparent), transparent 60%);
+  transform: scale(0); animation: ripple .65s ease-out forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+.f.on { box-shadow: 0 0 0 1px var(--c2), 0 0 18px -4px var(--c2); }
+.item i { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.item:hover i { transform: rotate(-10deg) translateY(-2px); }
+.item span { transition: transform .25s; }
+.item:hover span { transform: translateX(3px); }
+
+/* ══════════ text that arrives ══════════ */
+h1 .w { display: inline-block; white-space: nowrap; }
+h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d) * 24ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(55%) rotate(5deg); filter: blur(4px); } }
+.card:not(.out) .specs div { animation: fadeUp .5s cubic-bezier(.2,.8,.2,1) both; }
+.card:not(.out) .specs div:nth-child(2) { animation-delay: .05s; } .card:not(.out) .specs div:nth-child(3) { animation-delay: .1s; }
+.card:not(.out) .specs div:nth-child(4) { animation-delay: .15s; } .card:not(.out) .specs div:nth-child(5) { animation-delay: .2s; }
+.card:not(.out) .specs div:nth-child(6) { animation-delay: .25s; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .aura i, .waves i, .go, .btn.hot, .btn.hot::before, .go::before, h1 .ch, .card .specs div { animation: none !important; }
+  .wipe { display: none; }
+}
 </style>
 <script type="importmap">
 { "imports": {
@@ -303,6 +364,9 @@ h1 { margin: 18px 0 14px; }
   </aside>
 
   <section class="stage" id="stage">
+    <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wipe" id="wipe" aria-hidden="true"></div>
     <div class="beam" aria-hidden="true"></div>
     <canvas id="gl"></canvas>
     <div class="floor" aria-hidden="true"></div>
@@ -334,7 +398,7 @@ h1 { margin: 18px 0 14px; }
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · flavor data checked December 2026 · <span style="opacity:.6">Version 11</span></p>
+    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 12</span></p>
   </aside>
 </div>
 
@@ -368,6 +432,8 @@ h1 { margin: 18px 0 14px; }
     <p>The cans use placeholder art, because the official logo and label designs are trademarks. Once the official label files and logo are added, every can wraps its real design automatically, with no code changes. You can preview this now: drop any image onto the can.</p>
     <h3>Open to changes</h3>
     <p>This demo is a starting point. Everything can be adjusted, from small edits to a complete redesign built around brand guidelines, content and technical requirements.</p>
+    <h3>Credits</h3>
+    <p>Can shape based on <a href="https://sketchfab.com/3d-models/d9e8651b357e4b11909ae305024e1d37" target="_blank" rel="noopener" style="color:var(--c2)">"Monster Energy Drink"</a> by <a href="https://sketchfab.com/dark-minaz" target="_blank" rel="noopener" style="color:var(--c2)">dark-minaz</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:var(--c2)">CC BY 4.0</a>. Only the shape is used, rebuilt as a smooth surface; the label is drawn by this site.</p>
     <h3>Keyboard</h3>
     <p>← → or ↑ ↓ switch flavors. Esc closes this window.</p>
   </div>
@@ -434,7 +500,7 @@ const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Mat
 const shortName = n => n.replace(/\s*\(.*?\)\s*/g,' ').replace(/^(Ultra|Rehab|Java|Hydro|Reserve|Espresso|Muscle|Dragon Tea|MAXX|Nitro|Dub|Extra Strength|Killer Brew|Super Fuel)\s+/,'').trim() || n;
 
 // ══════════ LABEL (drawn on a canvas and wrapped around the can) ══════════
-const LW = 2048, LH = 1700;
+const LW = 2048, LH = 1332;          // circumference : wall height of the can = 2π : 4.087
 function bolt(ctx, x, y, w, h, fill, stroke) {
   const P = [[.56,0],[.16,.55],[.44,.55],[.28,1],[.86,.38],[.57,.38],[.76,0]];
   ctx.beginPath(); P.forEach(([px,py],i) => ctx[i?'lineTo':'moveTo'](x + px*w, y + py*h)); ctx.closePath();
@@ -568,8 +634,12 @@ camera.position.set(0, 0.25, 15);
 const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-4, 5, 6); scene.add(key);
 const rim = new THREE.DirectionalLight(0xffffff, 1.4); rim.position.set(6, 2, -4); scene.add(rim);
 
-// ── can model: a 16 fl oz / 500 ml can, Ø 66 mm ──
-const H = 5.2, Rr = 1;
+// ── can model ──
+// Shape taken from "Monster Energy Drink" by dark-minaz (https://sketchfab.com/3d-models/d9e8651b357e4b11909ae305024e1d37),
+// CC BY 4.0. Its rings (height, radius) were measured and are rebuilt here as a smooth surface of
+// revolution; the model's own texture and logo are not used.
+const MS = 1 / .781;                                  // model radius .781 → 1
+const H = (3.456 - .264) * MS, Rr = 1;                 // straight wall of the model: y .264 … 3.456
 const can = new THREE.Group(); scene.add(can);
 // fine brushing on the aluminium: grey lines along the lathe profile become rings on the lid
 function brushCanvas() {
@@ -585,21 +655,23 @@ can.add(body);
 
 const V = (r, y) => new THREE.Vector2(r, y);
 const top = H/2, bot = -H/2;
+const T = (y, r) => V(r * MS, top + (y - 3.456) * MS);  // model coordinates above the wall
+const B = (y, r) => V(r * MS, bot + (y - .264) * MS);   // model coordinates below the wall
 // printed metal: the shoulder and the lower taper carry the can colour, like on real cans
 const neckMat = new THREE.MeshPhysicalMaterial({ metalness: .45, roughness: .28, clearcoat: 1, clearcoatRoughness: .06, side: THREE.DoubleSide });
-// short smooth shoulder up to the neck (printed)
-const SHOULDER = [[1,0],[.997,.05],[.986,.11],[.966,.17],[.94,.23],[.913,.29],[.893,.34],[.882,.38]];
-can.add(new THREE.Mesh(new THREE.LatheGeometry(SHOULDER.map(([r, y]) => V(r, top + y)), 160), neckMat));
+// shoulder up to the neck (printed)
+can.add(new THREE.Mesh(new THREE.LatheGeometry([T(3.456,.781),T(3.487,.7675),T(3.562,.727),T(3.651,.6785),T(3.725,.6395),T(3.781,.615)], 160), neckMat));
 // neck, rolled rim, countersink and lid panel (bare aluminium)
-const RIM = [[.882,.38],[.879,.41],[.884,.44],[.89,.47],[.889,.495],[.879,.512],[.864,.516],[.852,.507],[.848,.485],[.842,.462],
-  [.826,.448],[.806,.452],[.795,.458],[.6,.458],[.25,.458],[0,.458]];
-can.add(new THREE.Mesh(new THREE.LatheGeometry(RIM.map(([r, y]) => V(r, top + y)), 160), alu));
-// lower taper (printed), then the stand ring and domed base (bare aluminium)
-const LOWER = [[.955,-.17],[.982,-.1],[.996,-.04],[1,0]];
-can.add(new THREE.Mesh(new THREE.LatheGeometry(LOWER.map(([r, y]) => V(r, bot + y)), 160), neckMat));
-const BASE = [[0,-.15],[.35,-.16],[.6,-.2],[.74,-.26],[.79,-.3],[.83,-.313],[.87,-.3],[.915,-.25],[.955,-.17]];
-can.add(new THREE.Mesh(new THREE.LatheGeometry(BASE.map(([r, y]) => V(r, bot + y)), 160), alu));
-const LID = top + .458;
+can.add(new THREE.Mesh(new THREE.LatheGeometry([T(3.781,.615),T(3.817,.61),T(3.837,.6155),T(3.851,.624),T(3.872,.626),T(3.893,.624),
+  T(3.9,.621),T(3.9,.615),T(3.9,.61),T(3.896,.604),T(3.883,.597),T(3.869,.589),T(3.865,.579),T(3.867,.568),T(3.874,.5585),
+  T(3.88,.532),T(3.879,.4),T(3.879,.2),T(3.879,0)], 160), alu));
+// lower taper (printed)
+can.add(new THREE.Mesh(new THREE.LatheGeometry([B(.203,.711),B(.245,.763),B(.264,.781)], 160), neckMat));
+// stand ring and domed base (bare aluminium)
+can.add(new THREE.Mesh(new THREE.LatheGeometry([B(.097,0),B(.095,.25),B(.095,.4),B(.098,.526),B(.104,.534),B(.114,.55),B(.112,.568),
+  B(.076,.582),B(.035,.592),B(.017,.596),B(.012,.602),B(.01,.619),B(.012,.635),B(.018,.641),B(.039,.641),B(.087,.641),
+  B(.147,.658),B(.203,.711)], 160), alu));
+const LID = top + (3.879 - 3.456) * MS;
 
 // pull tab and rivet
 const tabShape = new THREE.Shape();
@@ -610,19 +682,19 @@ const hole = new THREE.Path(); hole.moveTo(-.11, .06); hole.lineTo(.11, .06); ho
 tabShape.holes.push(hole);
 const tabMat = new THREE.MeshPhysicalMaterial({ color: 0xc9ced3, metalness: 1, roughness: .16, clearcoat: .5 });
 const tab = new THREE.Mesh(new THREE.ExtrudeGeometry(tabShape, { depth: .022, bevelEnabled: true, bevelSize: .012, bevelThickness: .01, bevelSegments: 3 }), tabMat);
-tab.rotation.x = -Math.PI/2; tab.position.set(0, LID + .018, .12); can.add(tab);
+tab.rotation.x = -Math.PI/2; tab.scale.setScalar(.88); tab.position.set(0, LID + .016, .1); can.add(tab);
 const rivet = new THREE.Mesh(new THREE.CylinderGeometry(.055, .065, .035, 32), alu);
 rivet.position.set(0, LID + .015, .02); can.add(rivet);
 // score line of the opening
 const score = new THREE.Mesh(new THREE.TorusGeometry(.2, .01, 8, 64), alu);
-score.rotation.x = Math.PI/2; score.scale.set(1, 1.4, 1); score.position.set(0, LID + .004, .45); can.add(score);
+score.rotation.x = Math.PI/2; score.scale.set(.85, 1.2, .85); score.position.set(0, LID + .004, .37); can.add(score);
 
 // soft shadow
 const sh = document.createElement('canvas'); sh.width = sh.height = 256;
 const sx = sh.getContext('2d'); const sg = sx.createRadialGradient(128,128,0,128,128,128);
 sg.addColorStop(0,'rgba(0,0,0,.6)'); sg.addColorStop(1,'rgba(0,0,0,0)'); sx.fillStyle = sg; sx.fillRect(0,0,256,256);
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
-const FLOOR_Y = .25 + bot - .313 - .14;                    // just under the lowest point of the floating can
+const FLOOR_Y = .25 + bot - (.264 - .01) * MS - .14;                    // just under the lowest point of the floating can
 shadow.rotation.x = -Math.PI/2; shadow.position.y = FLOOR_Y + .003; scene.add(shadow);
 
 
@@ -752,7 +824,7 @@ function resize() {
   const r = $('stage').getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / r.height;
-  camera.position.z = (camera.aspect < .8 ? 20.5 : 16.2) * (cmpF ? (camera.aspect < .8 ? 1.45 : 1.3) : 1);  camera.updateProjectionMatrix();
+  camera.position.z = (camera.aspect < .8 ? 17.5 : 13.8) * (cmpF ? (camera.aspect < .8 ? 1.45 : 1.3) : 1);  camera.updateProjectionMatrix();
   camera.updateMatrixWorld();                         // project() needs the camera's current position
   const fv = new THREE.Vector3(0, FLOOR_Y, 0).project(camera);
   $('stage').style.setProperty('--floor', ((1 - (fv.y + 1) / 2) * 100).toFixed(2) + '%');
@@ -867,6 +939,9 @@ function show(i, dir, instant) {
   const f = list[idx];
   document.documentElement.style.setProperty('--c1', f.c);
   document.documentElement.style.setProperty('--c2', f.a);
+  // a second hue for the background: the can colour, or a shifted accent when the can is black or white
+  document.documentElement.style.setProperty('--c3', lum(f.c) < .06 || lum(f.c) > .75 ? mix(f.a, '#2a5cff', .45) : f.c);
+  if (!instant) { const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
   if (instant) applyFlavor(f); else swapTo(f, dir);
   $('resetBtn').hidden = !store.get(LS(f));
   if (!OG && location.hash !== '#' + f.slug) history.replaceState(null, '', '#' + f.slug);
@@ -879,7 +954,8 @@ function show(i, dir, instant) {
   const card = $('card'); card.classList.add('out');
   setTimeout(() => {
     $('line').textContent = f.l;
-    $('title').textContent = f.n;
+    let k = 0;
+    $('title').innerHTML = f.n.split(' ').map(w => `<span class="w">${[...w].map(ch => `<span class="ch" style="--d:${k++}">${esc(ch)}</span>`).join('')}</span>`).join(' ');
     $('badges').innerHTML = `<span class="bd">${f.t}</span>` + (f.lim ? '<span class="bd lim">★ Limited</span>' : '') +
       (f.s ? '<span class="bd">On sale</span>' : '<span class="bd off">Discontinued / not listed</span>') + (f.q ? '<span class="bd q" title="Year or details not confirmed by sources">≈ approximate data</span>' : '');
     $('desc').textContent = f.d;
@@ -1047,6 +1123,25 @@ const stage = $('stage');
 stage.addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('over'); });
 stage.addEventListener('dragleave', e => { if (e.target === stage || !stage.contains(e.relatedTarget)) stage.classList.remove('over'); });
 stage.addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('over'); useLabelFile(e.dataTransfer.files[0]); });
+
+// ══════════ INTERFACE MOTION ══════════
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// buttons lean towards the pointer
+if (!calm && matchMedia('(pointer: fine)').matches) document.addEventListener('pointermove', e => {
+  const b = e.target.closest && e.target.closest('.btn, .dbtn, .go, .go2');
+  document.querySelectorAll('.mag').forEach(m => { if (m !== b) { m.style.translate = ''; m.classList.remove('mag'); } });
+  if (!b) return;
+  const r = b.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  b.classList.add('mag'); b.style.translate = `${(dx * .16).toFixed(1)}px ${(dy * .28).toFixed(1)}px`;
+});
+// a ripple of the flavor colour where you click
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('.btn, .dbtn, .go, .go2, .f, .opt, .item, .chip, .res-item');
+  if (!b || calm) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, sp = document.createElement('span');
+  sp.className = 'ripple'; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(sp); setTimeout(() => sp.remove(), 700);
+});
 
 // ══════════ CURSOR ══════════
 const cur = $('cur'), dot = $('curDot'), curTxt = $('curTxt');
