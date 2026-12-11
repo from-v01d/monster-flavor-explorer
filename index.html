@@ -403,7 +403,7 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 22</span></p>
+    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 23</span></p>
   </aside>
 </div>
 
@@ -724,8 +724,8 @@ const shoulderGeo = latheArc([...bez([.781, 3.456], [.781, 3.53], [.6935, 3.625]
 can.add(new THREE.Mesh(shoulderGeo, neckMat));
 // neck, rolled rim, countersink and lid panel (bare aluminium)
 can.add(new THREE.Mesh(new THREE.LatheGeometry([T(3.781,.615),T(3.817,.61),T(3.837,.6155),T(3.851,.624),T(3.872,.626),T(3.893,.624),
-  T(3.9,.621),T(3.9,.615),T(3.9,.61),T(3.896,.604),T(3.883,.597),T(3.869,.589),T(3.865,.579),T(3.867,.568),T(3.874,.5585),
-  T(3.88,.532),T(3.879,.532)], 160), alu));
+  T(3.9,.621),T(3.9,.615),T(3.9,.61),T(3.896,.604),T(3.883,.597),T(3.862,.588),T(3.835,.576),T(3.812,.563),T(3.8,.553),
+  T(3.795,.545),T(3.797,.537),T(3.803,.531),T(3.805,.525)], 160), alu));
 // lower taper (printed)
 const lowMat = neckMat.clone();
 // lower taper: the same kind of rounding where the wall turns in towards the base
@@ -738,72 +738,85 @@ BOTH = Math.round(lowerGeo.userData.arc * LW / (2 * Math.PI));
 can.add(new THREE.Mesh(new THREE.LatheGeometry([B(.097,0),B(.095,.25),B(.095,.4),B(.098,.526),B(.104,.534),B(.114,.55),B(.112,.568),
   B(.076,.582),B(.035,.592),B(.017,.596),B(.012,.602),B(.01,.619),B(.012,.635),B(.018,.641),B(.039,.641),B(.087,.641),
   B(.147,.658),B(.203,.711)], 160), alu));
-const LID = top + (3.879 - 3.456) * MS;
+const LID = top + (3.805 - 3.456) * MS, LIDR = .525 * MS;   // lid panel height and radius
 
-// pull tab and rivet
+// ── lid, laid out like a real 202 end seen from above (front = +z):
+//    rivet in the centre, tab reaching back with its finger hole, the opening in front of it,
+//    and a teardrop bead around the whole tab area
+const RIV_Z = -.015;
+// pull tab (shape y = -world z): wide rounded back end with a finger hole, narrowing to a round nose
 const tabShape = new THREE.Shape();
-tabShape.moveTo(-.17, -.3); tabShape.lineTo(.17, -.3); tabShape.quadraticCurveTo(.24, -.3, .24, -.2);
-tabShape.lineTo(.22, .2); tabShape.quadraticCurveTo(.2, .32, 0, .34); tabShape.quadraticCurveTo(-.2, .32, -.22, .2);
-tabShape.lineTo(-.24, -.2); tabShape.quadraticCurveTo(-.24, -.3, -.17, -.3);
-// finger hole at the back end of the tab, behind the rivet
-const tabHole = new THREE.Path(); tabHole.moveTo(-.1, .17); tabHole.lineTo(.1, .17); tabHole.quadraticCurveTo(.14, .17, .14, .21);
-tabHole.quadraticCurveTo(.12, .28, 0, .28); tabHole.quadraticCurveTo(-.12, .28, -.14, .21); tabHole.quadraticCurveTo(-.14, .17, -.1, .17);
-tabShape.holes.push(tabHole);
-const hole = new THREE.Path(); hole.moveTo(-.11, .06); hole.lineTo(.11, .06); hole.quadraticCurveTo(.13, .22, 0, .24); hole.quadraticCurveTo(-.13, .22, -.11, .06);
-tabShape.holes.push(hole);
-const tabMat = new THREE.MeshPhysicalMaterial({ color: 0xc9ced3, metalness: 1, roughness: .16, clearcoat: .5 });
-const tab = new THREE.Mesh(new THREE.ExtrudeGeometry(tabShape, { depth: .022, bevelEnabled: true, bevelSize: .012, bevelThickness: .01, bevelSegments: 3 }), tabMat);
-tab.rotation.x = -Math.PI/2; tab.scale.setScalar(.88); tab.position.set(0, LID + .016, .1); can.add(tab);
-const rivet = new THREE.Mesh(new THREE.CylinderGeometry(.055, .065, .035, 32), alu);
-rivet.position.set(0, LID + .015, .02); can.add(rivet);
-// score line of the opening
-// Lid panel seen from above, drawn as a height map and turned into a normal map, so the
-// pressed details catch the light: brushed rings, a raised bead around the tab, the score
-// line of the opening, a ring around the rivet and the groove of the countersink.
+tabShape.moveTo(-.15, -.12); tabShape.quadraticCurveTo(0, -.215, .15, -.12);
+tabShape.lineTo(.2, .3); tabShape.quadraticCurveTo(.205, .44, .08, .445); tabShape.lineTo(-.08, .445);
+tabShape.quadraticCurveTo(-.205, .44, -.2, .3); tabShape.lineTo(-.15, -.12);
+const finger = new THREE.Path(); finger.absellipse(0, .3, .125, .09, 0, Math.PI * 2, true); tabShape.holes.push(finger);
+// U-shaped slit around the rivet, open towards the finger hole
+{
+  const slit = new THREE.Path(), cy = -RIV_Z, pts = [];
+  for (let i = 0; i <= 24; i++) { const t = .35 - (Math.PI + .7) * i / 24; pts.push([Math.cos(t) * .078, cy + Math.sin(t) * .078]); }
+  for (let i = 24; i >= 0; i--) { const t = .35 - (Math.PI + .7) * i / 24; pts.push([Math.cos(t) * .066, cy + Math.sin(t) * .066]); }
+  slit.moveTo(...pts[0]); pts.slice(1).forEach(q => slit.lineTo(...q)); slit.closePath(); tabShape.holes.push(slit);
+}
+const tabMat = new THREE.MeshPhysicalMaterial({ color: 0xc9ced3, metalness: .35, roughness: .32, bumpMap: brush, bumpScale: .2, clearcoat: .3, clearcoatRoughness: .25, envMapIntensity: 1.3 });
+const tab = new THREE.Mesh(new THREE.ExtrudeGeometry(tabShape, { depth: .014, bevelEnabled: true, bevelSize: .01, bevelThickness: .008, bevelSegments: 3, curveSegments: 24 }), tabMat);
+tab.rotation.x = -Math.PI / 2; tab.position.set(0, LID + .02, 0); can.add(tab);
+// rivet head on top of the tab
+const rivet = new THREE.Mesh(new THREE.CylinderGeometry(.036, .044, .018, 32), tabMat);
+rivet.position.set(0, LID + .05, RIV_Z); can.add(rivet);
+
+// Lid panel: a height map drawn from above, turned into a normal map (so the pressed shapes catch
+// the light) and also baked into the colour as soft shading (so they read from any angle, as on the photo).
 function lidMaps() {
-  const S = 1024, C = S / 2, PX = C / (.532 * MS);           // pixels per world unit on the panel
-  const zy = z => C + z * PX;                                  // world z (front +) to canvas y (front = bottom)
+  const S = 1024, C = S / 2, PX = C / LIDR;                    // pixels per world unit on the panel
+  const ry = C + RIV_Z * PX;                                   // rivet centre on the canvas (front = bottom)
   const hc = document.createElement('canvas'); hc.width = hc.height = S; const h = hc.getContext('2d');
   h.fillStyle = 'rgb(128,128,128)'; h.fillRect(0, 0, S, S);
-  h.filter = 'blur(3px)';
   h.lineCap = h.lineJoin = 'round';
-  // countersink groove near the edge
-  h.strokeStyle = 'rgb(70,70,70)'; h.lineWidth = 12; h.beginPath(); h.arc(C, C, C - 18, 0, 7); h.stroke();
-  // raised bead: narrow behind the rivet, widening towards the opening at the front
-  const ry = zy(.02);
-  h.strokeStyle = 'rgb(205,205,205)'; h.lineWidth = 16; h.beginPath();
-  h.moveTo(C, ry - 215);
-  h.bezierCurveTo(C + 150, ry - 215, C + 195, ry - 60, C + 240, ry + 130);
-  h.bezierCurveTo(C + 290, ry + 330, C + 220, ry + 420, C, ry + 425);
-  h.bezierCurveTo(C - 220, ry + 420, C - 290, ry + 330, C - 240, ry + 130);
-  h.bezierCurveTo(C - 195, ry - 60, C - 150, ry - 215, C, ry - 215);
-  h.stroke();
-  // score line of the opening, in front of the rivet
-  h.strokeStyle = 'rgb(78,78,78)'; h.lineWidth = 5;
-  h.beginPath(); h.roundRect(C - 120, ry + 150, 240, 215, [40, 40, 110, 110]); h.stroke();
-  // ring pressed around the rivet
-  h.strokeStyle = 'rgb(175,175,175)'; h.lineWidth = 7; h.beginPath(); h.arc(C, ry, 50, 0, 7); h.stroke();
+  const tear = (g, w, v) => {                                  // teardrop outline, grown by g pixels
+    h.strokeStyle = `rgb(${v},${v},${v})`; h.lineWidth = w; h.beginPath();
+    h.moveTo(C, ry - 365 - g);
+    h.bezierCurveTo(C + 150 + g, ry - 365 - g, C + 195 + g, ry - 250, C + 205 + g, ry - 100);
+    h.bezierCurveTo(C + 218 + g, ry + 60, C + 272 + g, ry + 170, C + 262 + g, ry + 272);
+    h.bezierCurveTo(C + 252 + g, ry + 372 + g, C + 125, ry + 388 + g, C, ry + 388 + g);
+    h.bezierCurveTo(C - 125, ry + 388 + g, C - 252 - g, ry + 372 + g, C - 262 - g, ry + 272);
+    h.bezierCurveTo(C - 272 - g, ry + 170, C - 218 - g, ry + 60, C - 205 - g, ry - 100);
+    h.bezierCurveTo(C - 195 - g, ry - 250, C - 150 - g, ry - 365 - g, C, ry - 365 - g);
+    h.stroke();
+  };
+  h.filter = 'blur(5px)'; tear(0, 26, 225);                    // the main raised bead
+  h.filter = 'blur(2px)'; tear(-34, 5, 165);                   // thin inner line
+  // score line of the opening, in front of the tab's nose
+  h.strokeStyle = 'rgb(70,70,70)'; h.lineWidth = 6;
+  h.beginPath(); h.roundRect(C - 150, ry + 150, 300, 200, [30, 30, 140, 140]); h.stroke();
+  // pressed ring around the rivet and a shallow panel under the tab
+  h.strokeStyle = 'rgb(190,190,190)'; h.lineWidth = 9; h.beginPath(); h.arc(C, ry, 62, 0, 7); h.stroke();
+  // edge of the panel, rising into the countersink
+  h.filter = 'blur(6px)'; h.strokeStyle = 'rgb(175,175,175)'; h.lineWidth = 18; h.beginPath(); h.arc(C, C, C - 6, 0, 7); h.stroke();
   h.filter = 'none';
-  // height → normal map
-  const src = h.getImageData(0, 0, S, S).data, nc = document.createElement('canvas'); nc.width = nc.height = S;
-  const nx = nc.getContext('2d'), out = nx.createImageData(S, S), o = out.data, k = 7 / 255;
+  const src = h.getImageData(0, 0, S, S).data;
   const H = (x, y) => src[((Math.min(S - 1, Math.max(0, y)) * S) + Math.min(S - 1, Math.max(0, x))) * 4];
+  // colour: brushed concentric rings ...
+  const cc = document.createElement('canvas'); cc.width = cc.height = S; const c = cc.getContext('2d'), R = rng(321);
+  c.fillStyle = '#d3d7db'; c.fillRect(0, 0, S, S);
+  for (let r = 4; r < C; r += 1.6) { const v = 185 + R() * 60; c.strokeStyle = `rgba(${v},${v + 3},${v + 6},.4)`; c.lineWidth = 1.2; c.beginPath(); c.arc(C, C, r, 0, 7); c.stroke(); }
+  const col = c.getImageData(0, 0, S, S), cd = col.data;
+  // ... normal map, and the same relief baked in as light from the upper left
+  const nc = document.createElement('canvas'); nc.width = nc.height = S;
+  const nx = nc.getContext('2d'), out = nx.createImageData(S, S), o = out.data, k = 7 / 255;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const dx = (H(x + 1, y) - H(x - 1, y)) * k, dy = (H(x, y + 1) - H(x, y - 1)) * k;
     let ux = -dx, uy = dy, uz = 1; const l = Math.hypot(ux, uy, uz); ux /= l; uy /= l; uz /= l;
     const i = (y * S + x) * 4; o[i] = (ux * .5 + .5) * 255; o[i + 1] = (uy * .5 + .5) * 255; o[i + 2] = (uz * .5 + .5) * 255; o[i + 3] = 255;
+    const sh = Math.max(.55, Math.min(1.35, 1 + (-ux * .55 + uy * .55) * 1.6 - (1 - uz) * .5));
+    cd[i] = Math.min(255, cd[i] * sh); cd[i + 1] = Math.min(255, cd[i + 1] * sh); cd[i + 2] = Math.min(255, cd[i + 2] * sh);
   }
-  nx.putImageData(out, 0, 0);
-  // colour: brushed concentric rings
-  const cc = document.createElement('canvas'); cc.width = cc.height = S; const c = cc.getContext('2d'), R = rng(321);
-  c.fillStyle = '#d9dde1'; c.fillRect(0, 0, S, S);
-  for (let r = 4; r < C; r += 1.6) { const v = 190 + R() * 50; c.strokeStyle = `rgba(${v},${v + 3},${v + 6},.35)`; c.lineWidth = 1.2; c.beginPath(); c.arc(C, C, r, 0, 7); c.stroke(); }
+  nx.putImageData(out, 0, 0); c.putImageData(col, 0, 0);
   return { normal: new THREE.CanvasTexture(nc), color: prepTex(new THREE.CanvasTexture(cc)) };
 }
 const LM = lidMaps();
 const lidMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: LM.color, metalness: .55, roughness: .4, normalMap: LM.normal,
-  normalScale: new THREE.Vector2(1.4, 1.4), clearcoat: .3, clearcoatRoughness: .25, envMapIntensity: 1.25 });
-const lidPanel = new THREE.Mesh(new THREE.CircleGeometry(.532 * MS, 128), lidMat);
+  normalScale: new THREE.Vector2(1.3, 1.3), clearcoat: .3, clearcoatRoughness: .25, envMapIntensity: 1.25 });
+const lidPanel = new THREE.Mesh(new THREE.CircleGeometry(LIDR, 128), lidMat);
 lidPanel.rotation.x = -Math.PI / 2; lidPanel.position.y = LID + .0006; can.add(lidPanel);
 
 // soft shadow
@@ -931,7 +944,7 @@ function paint(f, lm, nm, tm, bm) {
   const rim = rimTextures(f);                          // the label's background, continued
   nm.map = rim.top; nm.color.set('#ffffff'); nm.needsUpdate = true;
   if (bm) { bm.map = rim.bot; bm.color.set('#ffffff'); bm.needsUpdate = true; }
-  tm.color.set(f.l === 'Ultra' || f.l === 'Original' ? '#c9ced3' : mix(f.a, '#c9ced3', .5));
+  tm.color.set('#c9ced3');
 }
 function applyFlavor(f) { paint(f, labelMat, neckMat, tabMat, lowMat); }
 let cmpF = null; // the flavor shown next to the current one in compare mode
