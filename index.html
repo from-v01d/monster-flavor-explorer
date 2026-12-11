@@ -248,7 +248,7 @@ h1 { font-size: 46px; line-height: .95; letter-spacing: .005em; }
     <div class="loading" id="loading">Loading 3D…</div>
     <div class="hint" id="hint">Click and drag to spin the can</div>
     <div class="drop">Drop it — the label will wrap around the can</div>
-    <div class="tools"><button class="btn" id="soundBtn" aria-pressed="true">Music on</button><button class="btn menu-btn" id="menuBtn">All flavors</button></div>
+    <div class="tools"><button class="btn menu-btn" id="menuBtn">All flavors</button></div>
     <div class="cmp-tags"><span id="tagA"></span><span id="tagB"></span></div>
     <div class="nav2"><button class="btn" id="prev2" aria-label="Previous flavor">←</button><button class="btn" id="next2" aria-label="Next flavor">→</button></div>
   </section>
@@ -272,7 +272,7 @@ h1 { font-size: 46px; line-height: .95; letter-spacing: .005em; }
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Placeholder can art: the official Monster logo and label designs are trademarks and are not used in this concept. With official label files, each can shows its real design automatically. Try it now: drop any image onto the can. Flavor data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia. <span style="opacity:.6">Version 8</span></p>
+    <p class="note">Placeholder can art: the official Monster logo and label designs are trademarks and are not used in this concept. With official label files, each can shows its real design automatically. Try it now: drop any image onto the can. Flavor data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia. <span style="opacity:.6">Version 9</span></p>
   </aside>
 </div>
 
@@ -428,17 +428,15 @@ function drawLabel(f) {
     const w = LOGO.naturalWidth*s, h = LOGO.naturalHeight*s;
     x.drawImage(LOGO, cx - w/2, LH*.08 + (bh - h)/2, w, h);
   } else {
-    // the big word, repeated so it wraps seamlessly; one copy is centred on the front
-    x.font = '290px Anton'; x.letterSpacing = '10px';
-    const word = 'PREVIEW', ww = x.measureText(word).width, n = Math.max(1, Math.round(LW / (ww + 140))), step = LW / n;
-    const base = LH*.6, gr = x.createLinearGradient(0, base - 300, 0, base);
+    // one big word on the front only, sized to the visible face of the can
+    x.letterSpacing = '10px';
+    const word = 'PREVIEW', fsW = fitText(x, word, 900, 460, 'Anton');
+    x.font = `${fsW}px Anton`;
+    const base = LH*.5, gr = x.createLinearGradient(0, base - fsW * .8, 0, base);
     gr.addColorStop(0, mix(a, '#ffffff', .35)); gr.addColorStop(.55, a); gr.addColorStop(1, mix(a, '#000000', .25));
     x.lineJoin = 'round';
-    for (let k = -n; k <= n; k++) {
-      const px = cx + k * step; if (px < -ww || px > LW + ww) continue;
-      x.lineWidth = 18; x.strokeStyle = mix(a, '#000000', .6); x.strokeText(word, px, base);
-      x.fillStyle = gr; x.fillText(word, px, base);
-    }
+    x.lineWidth = 20; x.strokeStyle = mix(a, '#000000', .6); x.strokeText(word, cx, base);
+    x.fillStyle = gr; x.fillText(word, cx, base);
     x.letterSpacing = '0px';
   }
 
@@ -446,14 +444,14 @@ function drawLabel(f) {
   const nm = shortName(f.n).toUpperCase();
   x.textAlign = 'center';
   x.font = '58px Michroma'; x.letterSpacing = '34px'; x.fillStyle = a;
-  x.fillText((f.l === 'Collabs' ? 'SIGNATURE' : f.l).toUpperCase(), cx + 17, LH*.72);
+  x.fillText((f.l === 'Collabs' ? 'SIGNATURE' : f.l).toUpperCase(), cx + 17, LH*.62);
   x.letterSpacing = '4px';                     // measure with the spacing it is drawn with
   const fs = fitText(x, nm, 620, 150, 'Anton');
   x.font = `${fs}px Anton`; x.letterSpacing = '4px';
-  x.lineWidth = 8; x.strokeStyle = 'rgba(0,0,0,.45)'; x.strokeText(nm, cx, LH*.85);
-  x.fillStyle = ink; x.fillText(nm, cx, LH*.85);
+  x.lineWidth = 8; x.strokeStyle = 'rgba(0,0,0,.45)'; x.strokeText(nm, cx, LH*.76);
+  x.fillStyle = ink; x.fillText(nm, cx, LH*.76);
   x.font = '58px Michroma'; x.letterSpacing = '34px'; x.fillStyle = a;
-  x.fillText('ENERGY', cx + 17, LH*.95);
+  x.fillText('ENERGY', cx + 17, LH*.86);
   x.letterSpacing = '0px';
 
   if (f.lim) {
@@ -879,66 +877,7 @@ function renderCmp() {
   box.hidden = false;
 }
 
-// ── background music: a quiet ambient loop generated in the browser (no recordings) ──
-let actx = null, music = null, heard = false, musicOn = store.get('monster-music') !== 'off';
-const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-function startMusic() {
-  if (music || !musicOn || OG) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
-    const out = actx.createGain(); out.gain.setValueAtTime(0, actx.currentTime); out.gain.linearRampToValueAtTime(.35, actx.currentTime + 4);
-    out.connect(actx.destination);
-    // reverb from a decaying noise impulse
-    const len = actx.sampleRate * 3.5, imp = actx.createBuffer(2, len, actx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = imp.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
-    const verb = actx.createConvolver(); verb.buffer = imp; verb.connect(out);
-    const dry = actx.createGain(); dry.gain.value = .5; dry.connect(out);
-    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200; lp.Q.value = .5; lp.connect(dry); lp.connect(verb);
-    const lfo = actx.createOscillator(), lfoG = actx.createGain(); lfo.frequency.value = .045; lfoG.gain.value = 450; lfo.connect(lfoG).connect(lp.frequency); lfo.start();
-    const CH = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]];   // Am7 · Fmaj7 · Cmaj7 · G7
-    const BAR = 8; let step = 0, nextT = actx.currentTime + .2;
-    const chord = (notes, t) => {
-      notes.forEach((m, i) => { for (const det of [-7, 7]) {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = i ? 'sawtooth' : 'triangle'; o.frequency.value = hz(m); o.detune.value = det;
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(i ? .03 : .09, t + 2.8); g.gain.linearRampToValueAtTime(0, t + BAR + 1.6);
-        o.connect(g).connect(lp); o.start(t); o.stop(t + BAR + 1.7);
-      } });
-      const b = actx.createOscillator(), bg = actx.createGain(); b.type = 'sine'; b.frequency.value = hz(notes[0] - 24);   // soft bass pulse
-      bg.gain.setValueAtTime(0, t);
-      for (let k = 0; k < 4; k++) { const tt = t + k * 2; bg.gain.setValueAtTime(.001, tt); bg.gain.linearRampToValueAtTime(.11, tt + .06); bg.gain.exponentialRampToValueAtTime(.001, tt + 1.7); }
-      b.connect(bg).connect(dry); b.start(t); b.stop(t + BAR);
-      for (let k = 0; k < 3; k++) if (Math.random() < .55) {                                      // sparse bell notes
-        const n = notes[1 + Math.floor(Math.random() * 3)] + 12, tt = t + 1 + k * 2.4 + Math.random();
-        const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = hz(n);
-        g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.045, tt + .02); g.gain.exponentialRampToValueAtTime(.001, tt + 2.6);
-        o.connect(g).connect(verb); o.start(tt); o.stop(tt + 2.7);
-      }
-    };
-    const timer = setInterval(() => { while (nextT < actx.currentTime + 2) { chord(CH[step % 4], nextT); nextT += BAR; step++; } }, 400);
-    music = { out, timer, lfo };
-  } catch (e) { music = null; }
-}
-function stopMusic() {
-  if (!music) return;
-  const m = music; music = null; const t = actx.currentTime;
-  m.out.gain.cancelScheduledValues(t); m.out.gain.setValueAtTime(m.out.gain.value, t); m.out.gain.linearRampToValueAtTime(0, t + 1.2);
-  clearInterval(m.timer); setTimeout(() => { try { m.lfo.stop(); m.out.disconnect(); } catch (e) {} }, 1500);
-}
-const setMusic = on => {
-  musicOn = on; store.set('monster-music', on ? 'on' : 'off');
-  $('soundBtn').textContent = on ? 'Music on' : 'Music off'; $('soundBtn').setAttribute('aria-pressed', on);
-  if (on && heard) startMusic(); if (!on) stopMusic();
-};
-setMusic(musicOn);
-$('soundBtn').onclick = () => { heard = true; setMusic(!musicOn); };
-// browsers only allow sound after the first click or key press
-['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, e => {
-  if (heard || (e.target.closest && e.target.closest('#soundBtn'))) return;
-  heard = true; startMusic();
-}, { capture: true }));
-document.addEventListener('visibilitychange', () => { if (actx) document.hidden ? actx.suspend() : musicOn && actx.resume(); });
+
 $('introGo').onclick = closeIntro;
 $('intro').onclick = e => { if (e.target === $('intro')) closeIntro(); };
 $('aboutBtn').onclick = () => openV('about');
@@ -1022,7 +961,7 @@ document.addEventListener('pointerenter', () => { cur.classList.remove('hidden')
 
 // start once fonts are loaded (otherwise labels would be drawn in a system font)
 await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]);
-await Promise.all(['290px Anton', '58px Michroma', '800 34px Barlow Condensed'].map(f => document.fonts.load(f).catch(() => {})));
+await Promise.all(['460px Anton', '58px Michroma', '800 34px Barlow Condensed'].map(f => document.fonts.load(f).catch(() => {})));
 // official logo, if it is in brand/
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 if (OFFICIAL) LOGO = await loadImg('brand/logo.svg') || await loadImg('brand/logo.png');
