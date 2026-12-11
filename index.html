@@ -403,7 +403,7 @@ h1 .ch { display: inline-block; animation: rise .6s cubic-bezier(.2,.8,.2,1) bot
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 23</span></p>
+    <p class="note">Concept demo · placeholder can art · can shape: dark-minaz, CC BY 4.0 · <span style="opacity:.6">Version 24</span></p>
   </aside>
 </div>
 
@@ -761,7 +761,7 @@ const tabMat = new THREE.MeshPhysicalMaterial({ color: 0xc9ced3, metalness: .35,
 const tab = new THREE.Mesh(new THREE.ExtrudeGeometry(tabShape, { depth: .014, bevelEnabled: true, bevelSize: .01, bevelThickness: .008, bevelSegments: 3, curveSegments: 24 }), tabMat);
 tab.rotation.x = -Math.PI / 2; tab.position.set(0, LID + .02, 0); can.add(tab);
 // rivet head on top of the tab
-const rivet = new THREE.Mesh(new THREE.CylinderGeometry(.036, .044, .018, 32), tabMat);
+const rivet = new THREE.Mesh(new THREE.CylinderGeometry(.036, .044, .018, 32), tabMat.clone());   // rivet stays bare aluminium
 rivet.position.set(0, LID + .05, RIV_Z); can.add(rivet);
 
 // Lid panel: a height map drawn from above, turned into a normal map (so the pressed shapes catch
@@ -944,7 +944,7 @@ function paint(f, lm, nm, tm, bm) {
   const rim = rimTextures(f);                          // the label's background, continued
   nm.map = rim.top; nm.color.set('#ffffff'); nm.needsUpdate = true;
   if (bm) { bm.map = rim.bot; bm.color.set('#ffffff'); bm.needsUpdate = true; }
-  tm.color.set('#c9ced3');
+  tm.color.set(mix(f.a, '#c9ced3', .2));   // the tab takes the flavor's accent colour, like anodised tabs
 }
 function applyFlavor(f) { paint(f, labelMat, neckMat, tabMat, lowMat); }
 let cmpF = null; // the flavor shown next to the current one in compare mode
