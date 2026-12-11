@@ -199,7 +199,7 @@ h1 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; line
       <button class="btn" id="resetBtn" hidden>Reset</button>
       <input type="file" id="upFile" accept="image/*" hidden>
     </div>
-    <p class="note">Placeholder can art: the official Monster logo and label designs are trademarks and are not used in this concept. With official label files, each can shows its real design automatically. Try it now: drop any image onto the can. Flavor data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia.</p>
+    <p class="note">Placeholder can art: the official Monster logo and label designs are trademarks and are not used in this concept. With official label files, each can shows its real design automatically. Try it now: drop any image onto the can. Flavor data checked in December 2026 against monsterenergy.com (US, Japan, 11 European countries) and Wikipedia. <span style="opacity:.6">Version 4</span></p>
   </aside>
 </div>
 
@@ -407,7 +407,8 @@ const V = (r, y) => new THREE.Vector2(r, y);
 const top = H/2;
 // colored band on the shoulder, like on real cans. It is its own ring of the
 // shoulder (no surface on top of another), so it cannot flicker.
-const neckMat = new THREE.MeshStandardMaterial({ metalness: .45, roughness: .4, side: THREE.DoubleSide });
+// matte paint: no sharp reflections that could sparkle on a thin ring
+const neckMat = new THREE.MeshStandardMaterial({ metalness: .15, roughness: .55, side: THREE.DoubleSide });
 can.add(new THREE.Mesh(new THREE.LatheGeometry([V(1, top), V(.9925, top+.05), V(.985, top+.1)], 128), neckMat));
 const shoulder = new THREE.LatheGeometry([
   V(.985, top+.1), V(.93, top+.24), V(.85, top+.36), V(.83, top+.42), V(.835, top+.47),
